@@ -563,14 +563,14 @@
   Si quelqu'un modifie le code et casse une règle, un test échoue.</p>
   <table>
     <tr><th>Fichier</th><th>Ce qu'il garantit</th></tr>
-    <tr><td><code>test_data_loader.py</code></td><td>bonnes colonnes, tirage reproductible, tailles 5 000 / 2 000, train et test séparés</td></tr>
+    <tr><td><code>test_data_loader.py</code></td><td>bonnes colonnes, tirage reproductible, tailles 5 000 / 2 000, train et test séparés (au plus les 5 doublons connus du dataset) ; tests sautés proprement si le dataset n'est pas téléchargé</td></tr>
     <tr><td><code>test_preprocessing.py</code></td><td>nettoyage des <code>&lt;br /&gt;</code>, négations gardées partout, même prétraitement à l'entraînement et à la prédiction</td></tr>
-    <tr><td><code>test_models.py</code></td><td>vocabulaire construit à partir des textes d'entraînement, métriques justes, modèles rechargeables</td></tr>
+    <tr><td><code>test_models.py</code></td><td>vocabulaire identique à celui du train seul et inchangé par le test, accuracy / précision / rappel / F1 justes, modèles rechargeables</td></tr>
   </table>
-  <div class="box attention"><b class="t">À savoir honnêtement</b>
-  Le test « vocabulaire appris sur le train » vérifie qu'un mot absent du train n'est pas dans le vocabulaire,
-  mais ce mot n'est passé nulle part : il réussirait même en cas de fuite. La vraie garantie, c'est le code de
-  <code>train_model</code> (fit sur le train, transform sur le test). C'est une piste d'amélioration des tests.</div>
+  <div class="box retenir"><b class="t">Comment le test prouve l'absence de fuite</b>
+  Il compare le vocabulaire du modèle à celui d'un vectorizer ajusté sur les <b>seuls</b> textes d'entraînement
+  (ils doivent être identiques), puis vérifie que passer des textes de test dans <code>transform()</code> n'ajoute
+  aucun mot : le mot « excellent », présent seulement dans le test, n'entre jamais dans le vocabulaire.</div>
   {{code:test_leak}}
   {{code:test_negations}}
 </section>

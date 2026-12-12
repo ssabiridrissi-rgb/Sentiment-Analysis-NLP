@@ -34,6 +34,9 @@
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score)
 
+# clean_text : le même nettoyage des balises <br /> que dans tout le projet.
+from src.preprocessing import clean_text
+
 
 def evaluate(true_labels, predicted_labels):
     """Calcule les 4 métriques + la matrice de confusion.
@@ -105,10 +108,10 @@ def short_excerpt(text, max_chars=300):
         short_excerpt("Great film.<br /><br />Loved it.", max_chars=10)
         -> "Great film..."
     """
-    # 1. On remplace d'abord la double balise (saut de paragraphe), puis la
-    #    simple, par un espace. L'ordre compte : sinon une double balise
-    #    deviendrait deux espaces.
-    text = text.replace("<br /><br />", " ").replace("<br />", " ")
+    # 1. On réutilise clean_text (src/preprocessing.py) : elle remplace TOUTES
+    #    les formes de balise (<br />, <br/>, <br>) par un espace et retire les
+    #    espaces en trop. Ainsi le nettoyage est le même partout dans le projet.
+    text = clean_text(text)
     # 2. Si le texte est déjà assez court, on le renvoie en entier.
     if len(text) <= max_chars:
         return text

@@ -183,6 +183,34 @@ def load_model(model_name):
     return joblib.load(path)
 
 
+# Mémoire des modèles déjà chargés : nom du modèle -> (date du fichier, paquet).
+# Relire un fichier .joblib de plusieurs Mo prend du temps : dans l'application,
+# on le ferait à chaque clic. On le garde donc en mémoire après la 1re lecture.
+_loaded_models = {}
+
+
+def get_cached_model(model_name):
+    """Comme load_model, mais garde le modèle en mémoire après la 1re lecture.
+
+    Si le fichier du modèle a changé depuis (modèle ré-entraîné), on le relit :
+    on compare pour cela la date de dernière modification du fichier.
+    """
+    path = MODELS_DIR / model_name / "model.joblib"
+    if not path.exists():
+        # load_model affichera le message d'erreur clair habituel.
+        return load_model(model_name)
+    # st_mtime = date de dernière modification du fichier (en secondes).
+    file_date = path.stat().st_mtime
+    if model_name in _loaded_models:
+        saved_date, bundle = _loaded_models[model_name]
+        if saved_date == file_date:
+            return bundle            # déjà en mémoire et toujours à jour
+    # Pas encore en mémoire (ou fichier modifié) : on le lit et on le garde.
+    bundle = load_model(model_name)
+    _loaded_models[model_name] = (file_date, bundle)
+    return bundle
+
+
 def predict_review(text, model_name):
     """Prédit le sentiment d'un nouvel avis brut.
 
@@ -205,8 +233,9 @@ def predict_review(text, model_name):
         predict_review("A wonderful, moving film.", "original")
         -> (1, 0.03, 0.97)   (valeurs indicatives)
     """
-    # 1. On recharge le paquet (vectorizer + modèle) depuis le disque.
-    bundle = load_model(model_name)
+    # 1. On récupère le paquet (vectorizer + modèle), sans relire le disque
+    #    à chaque appel (voir get_cached_model juste au-dessus).
+    bundle = get_cached_model(model_name)
     # 2. On prépare le texte EXACTEMENT comme les textes d'entraînement de ce
     #    modèle (lemmes, racines, sans stopwords...). Sinon le modèle
     #    verrait des mots sous une forme qu'il n'a jamais apprise.

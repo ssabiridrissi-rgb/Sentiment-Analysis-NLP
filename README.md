@@ -9,7 +9,7 @@
 ![NLTK](https://img.shields.io/badge/NLTK-3.10-154F5B)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?logo=scikitlearn&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
-![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+![tests](https://img.shields.io/badge/tests-19%20passed-2ea44f?logo=pytest&logoColor=white)
 
 *Un programme lit des avis de films et dit tout seul s'ils sont **positifs** ou **négatifs**.*
 
@@ -397,7 +397,7 @@ $env:PYTHONPATH = ".venv\Lib\site-packages"
 | Choix | Pourquoi |
 |---|---|
 | 🎲 Graine `42` + fichiers triés avant le tirage | résultats reproductibles (vérifié par un test) |
-| 🚧 `fit` sur le train uniquement | pas de fuite de données : le test ne passe que par `transform()` |
+| 🚧 `fit` sur le train uniquement | pas de fuite de données : le test ne passe que par `transform()` (vérifié par un test) |
 | 🔁 Négations jamais supprimées | « not good » ≠ « good » |
 | ✏️ `n't` réécrit `not` | `CountVectorizer` ignore les morceaux d'un seul caractère : `n't` disparaîtrait |
 | 🧷 Vectorizer + modèle dans un seul `.joblib` | impossible de les mélanger à la prédiction |

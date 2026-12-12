@@ -57,9 +57,20 @@ from pathlib import Path
 # __file__ = ce fichier ; .parent = tests/ ; .parent.parent = racine du projet.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import pytest
+
 # Les fonctions du projet que l'on veut tester
+from src.config import IMDB_DIR
 from src.data_loader import load_data, load_reviews
 from src.data_validation import check_quality
+
+# Ces tests lisent les vrais avis IMDb. Si le dataset n'est pas encore
+# téléchargé (data/raw/aclImdb absent), on les SAUTE avec un message clair
+# au lieu de les faire échouer : pytestmark s'applique à tous les tests du fichier.
+pytestmark = pytest.mark.skipif(
+    not (IMDB_DIR / "train" / "pos").exists(),
+    reason="Dataset IMDb absent : lancez run_project.ps1 pour le télécharger.",
+)
 
 
 def test_load_reviews_has_expected_columns():
@@ -121,9 +132,18 @@ def test_full_sample_sizes_and_separation():
     # QUE des lignes "train", et le tableau test QUE des lignes "test".
     # Chaque tableau ne vient donc que de son propre dossier (train/ ou test/),
     # et les deux dossiers IMDb ne contiennent pas les mêmes avis.
-    # (Remarque : ce test vérifie la colonne "split", il ne compare pas les textes.)
     assert set(train_df["split"]) == {"train"}
     assert set(test_df["split"]) == {"test"}
+    # On compare aussi les TEXTES : combien d'avis du test ont un texte identique
+    # à un avis du train ? Le dataset officiel contient quelques doublons
+    # (5 dans notre échantillon, voir Partie A). On accepte ce petit nombre
+    # connu, mais une vraie fuite (des centaines d'avis) ferait échouer le test.
+    train_texts = set(train_df["review_text"])
+    shared = 0
+    for text in test_df["review_text"]:
+        if text in train_texts:
+            shared += 1
+    assert shared <= 5
     # is_unique = True si aucune valeur n'apparaît deux fois :
     # chaque review_id désigne un seul avis.
     assert train_df["review_id"].is_unique and test_df["review_id"].is_unique

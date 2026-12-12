@@ -274,7 +274,8 @@ def save_displacy(html, file_name):
         file_name : le nom des fichiers SANS extension, ex. "displacy_entities".
 
     Ce qu'elle renvoie :
-        Le chemin prévu pour l'image PNG dans reports/screenshots/.
+        Le chemin de l'image PNG dans reports/screenshots/ si la capture a
+        réussi, ou None si elle a échoué (le HTML reste alors disponible).
     """
     # Imports placés DANS la fonction : on n'en a besoin qu'ici, et ça évite
     # de les charger quand on utilise seulement les autres graphiques.
@@ -307,8 +308,11 @@ def save_displacy(html, file_name):
     #    text=True           : ces messages sont lus comme du texte.
     result = subprocess.run(command, capture_output=True, text=True)
     # 6. returncode = 0 veut dire "tout s'est bien passé" (convention des programmes).
-    if result.returncode == 0:
+    #    On vérifie aussi que l'image existe vraiment sur le disque.
+    if result.returncode == 0 and png_path.exists():
         print("Image enregistrée :", png_path)
-    else:
-        print("Capture PNG impossible, HTML disponible :", html_path)
-    return png_path
+        return png_path
+    # Échec : on le dit, et on renvoie None (« pas d'image ») plutôt qu'un
+    # chemin vers un fichier qui n'existe pas.
+    print("Capture PNG impossible, HTML disponible :", html_path)
+    return None

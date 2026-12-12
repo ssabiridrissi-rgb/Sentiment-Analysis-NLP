@@ -76,23 +76,29 @@ def check_dataset(df):
     df : le tableau final (une ligne par avis, toutes les colonnes NLP)
 
     Ne renvoie rien. Affiche "Toutes les vérifications sont OK" si tout
-    va bien ; sinon, s'arrête avec une AssertionError qui explique le problème.
+    va bien ; sinon, s'arrête avec une ValueError qui explique le problème.
 
-    Comment marche assert ? « assert condition, message » veut dire :
-    « je suis sûr que la condition est vraie ; si elle est fausse,
-    arrête tout et affiche le message ». C'est un garde-fou : mieux vaut
-    planter maintenant qu'écrire un fichier Excel faux sans s'en rendre compte.
+    Pourquoi « if ... raise » et pas « assert » ? Python peut être lancé
+    avec l'option -O, qui SAUTE tous les assert sans prévenir. Un if suivi
+    de raise s'exécute toujours. C'est un garde-fou : mieux vaut planter
+    maintenant qu'écrire un fichier Excel faux sans s'en rendre compte.
     """
     # On fabrique la liste des colonnes obligatoires ABSENTES du tableau.
-    # Si tout va bien, cette liste est vide : [].
-    missing_columns = [c for c in REQUIRED_COLUMNS if c not in df.columns]
-    assert missing_columns == [], f"Colonnes manquantes : {missing_columns}"
+    # Si tout va bien, cette liste reste vide : [].
+    missing_columns = []
+    for column in REQUIRED_COLUMNS:
+        if column not in df.columns:
+            missing_columns.append(column)
+    if missing_columns != []:
+        raise ValueError(f"Colonnes manquantes : {missing_columns}")
     # Chaque avis doit avoir un identifiant unique, comme un numéro de
     # sécurité sociale. Sinon, impossible de retrouver un avis précis.
-    assert df["review_id"].is_unique, "Des review_id sont en double"
+    if not df["review_id"].is_unique:
+        raise ValueError("Des review_id sont en double")
     # .isin([0, 1]) vérifie chaque label ; .all() exige que TOUS soient OK.
     # Un label 2 ou vide casserait l'entraînement du modèle.
-    assert df["label"].isin([0, 1]).all(), "Un label n'est ni 0 ni 1"
+    if not df["label"].isin([0, 1]).all():
+        raise ValueError("Un label n'est ni 0 ni 1")
     # Si on arrive ici, aucune vérification n'a échoué.
     print("Toutes les vérifications sont OK")
 
@@ -126,15 +132,20 @@ def remove_excel_illegal_characters(df):
     # review_text en mémoire) reste intact. Seule la version écrite dans
     # Excel est nettoyée.
     df = df.copy()
+    # Petite fonction appliquée à CHAQUE case : on ne nettoie que les textes.
+    # Un nombre, un booléen ou une case vide (NaN) est rendu tel quel :
+    # ainsi une case vide ne devient pas le texte "nan" dans Excel, et un
+    # nombre décimal reste un nombre.
+    def clean_cell(value):
+        if isinstance(value, str):
+            # sub("", texte) remplace chaque caractère interdit par "" (rien),
+            # c'est-à-dire le supprime.
+            return ILLEGAL_CHARACTERS_RE.sub("", value)
+        return value
+
     # On passe en revue chaque colonne du tableau, une par une.
     for column in df.columns:
-        # Les colonnes de nombres entiers (int64 : label, comptages...) ne
-        # peuvent pas contenir de caractères invisibles : on les laisse
-        # telles quelles pour qu'elles restent des nombres dans Excel.
-        if df[column].dtype != "int64":                  # seulement les colonnes texte
-            # astype(str) convertit chaque case en texte, puis
-            # str.replace(..., "", regex=True) remplace chaque caractère
-            # interdit par "" (rien), c'est-à-dire le supprime.
-            df[column] = df[column].astype(str).str.replace(ILLEGAL_CHARACTERS_RE, "", regex=True)
+        # map applique clean_cell à chaque case de la colonne.
+        df[column] = df[column].map(clean_cell)
     # On renvoie la copie nettoyée, prête pour l'export Excel.
     return df

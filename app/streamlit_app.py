@@ -100,7 +100,7 @@ sys.path.insert(0, str(ROOT))
 # - les chemins et la liste des expériences viennent de src/config.py
 #   (un seul endroit pour tous les réglages = pas de chemins copiés-collés partout)
 from app.components.ui import apply_style, page_header, sentiment_badge
-from src.config import EXCEL_PATH, EXPERIMENTS, FIGURES_DIR, METRICS_DIR, SCREENSHOTS_DIR
+from src.config import EXCEL_PATH, EXPERIMENTS, FIGURES_DIR, METRICS_DIR
 
 # Réglages généraux de la page : titre de l'onglet du navigateur, icône,
 # et layout="wide" pour utiliser toute la largeur de l'écran.
@@ -118,8 +118,13 @@ apply_style()
 # - les appels suivants renvoient directement le résultat mémorisé.
 # show_spinner affiche un message d'attente pendant la toute première lecture.
 @st.cache_data(persist="disk", show_spinner="Lecture du fichier Excel (seulement la première fois, ~1 min)...")
-def load_dataset():
+def load_dataset(excel_date):
     """Lit le fichier Excel (feuilles train + test) et renvoie un seul tableau.
+
+    excel_date : la date de dernière modification du fichier Excel (ou None).
+        Streamlit garde un résultat en cache POUR CHAQUE valeur des paramètres.
+        Si on régénère l'Excel, sa date change : Streamlit relit donc le
+        nouveau fichier au lieu de montrer l'ancienne version.
 
     persist="disk" : le résultat est gardé sur le disque, la lecture lente
     de l'Excel (7 000 lignes) n'est faite qu'une seule fois.
@@ -129,9 +134,6 @@ def load_dataset():
           la colonne "split" permettant toujours de savoir d'où vient chaque avis ;
         - None si le fichier Excel n'a pas encore été créé (notebook 04 pas lancé).
 
-    Attention : comme le résultat est mis en cache sur le disque, si l'on
-    régénère l'Excel, l'application peut continuer à montrer l'ancienne
-    version tant que le cache n'est pas vidé (menu ⋮ > "Clear cache").
     """
     # Si le fichier n'existe pas, on renvoie None au lieu de planter :
     # chaque page testera "dataset is None" et affichera un message clair.
@@ -224,7 +226,9 @@ st.sidebar.caption("IMDb Large Movie Review Dataset · spaCy · NLTK · Multinom
 # On charge le dataset UNE fois ici, avant les pages, car plusieurs pages
 # l'utilisent. Grâce au cache, cette ligne est presque instantanée après
 # la première exécution. dataset vaut None si l'Excel n'existe pas encore.
-dataset = load_dataset()
+# On passe la date du fichier Excel : si le fichier change, le cache est relu.
+excel_date = EXCEL_PATH.stat().st_mtime if EXCEL_PATH.exists() else None
+dataset = load_dataset(excel_date)
 
 
 # =============================================================
@@ -402,6 +406,12 @@ elif page == "🔍 NLP Explorer":
         # une négation ("didn't") et des entités (Tom Hanks, New York).
         text = st.text_area("Review", "I didn't like the plot, but Tom Hanks was great in New York.")
 
+    # Si la zone de texte est vide, il n'y a rien à analyser : on le dit et on
+    # s'arrête là (sinon l'onglet displaCy planterait, faute de phrase à dessiner).
+    if text.strip() == "":
+        st.info("Écrivez un avis dans la zone de texte pour lancer l'analyse.")
+        st.stop()
+
     # On réaffiche le texte original en lecture seule (disabled=True = non modifiable).
     st.text_area("Original text", text, height=120, disabled=True)
 
@@ -537,13 +547,23 @@ elif page == "🏆 Model Performance":
     st.subheader("Confusion matrices")
     # metrics.json contient, pour chaque modèle, sa matrice de confusion.
     # json.loads transforme le texte JSON en dictionnaire Python.
-    metrics = json.loads((METRICS_DIR / "metrics.json").read_text())
+    metrics_path = METRICS_DIR / "metrics.json"
+    # Comme pour le CSV : si le fichier manque, message clair au lieu d'un plantage.
+    if not metrics_path.exists():
+        st.warning("Matrices indisponibles : metrics.json manque. Exécutez le notebook 05.")
+        st.stop()
+    metrics = json.loads(metrics_path.read_text())
     # 4 colonnes : une par modèle
     columns = st.columns(4)
     # zip associe chaque colonne à une expérience :
     # (colonne 1, "original"), (colonne 2, "spacy_lemma"), ...
     # (display_name, _) déballe le couple (nom lisible, colonne Excel) ; "_" = ignoré.
     for column, (model_name, (display_name, _)) in zip(columns, EXPERIMENTS.items()):
+        # Si un modèle n'a pas encore de résultats, on l'indique dans sa colonne.
+        if model_name not in metrics:
+            column.markdown(f"**{display_name}**")
+            column.caption("Pas encore de résultats pour ce modèle.")
+            continue
         # Matrice 2 x 2 : [[vrais NEG, faux POS], [faux NEG, vrais POS]]
         matrix = metrics[model_name]["confusion_matrix"]
         # On lui donne des noms de lignes / colonnes lisibles

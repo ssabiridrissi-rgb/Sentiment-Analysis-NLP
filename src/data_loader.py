@@ -69,12 +69,20 @@ def load_reviews(split, sentiment, n_reviews, seed=RANDOM_SEED):
     files = sorted(folder.glob("*.txt"))
 
     # 2. Tirage aléatoire avec une graine fixe
-    # random.seed(seed) « remet le compteur du hasard » au même point de
-    # départ : avec 42, on tire toujours les mêmes fichiers.
-    random.seed(seed)
-    # random.sample tire n_reviews fichiers DIFFÉRENTS (sans remise :
+    # random.Random(seed) crée NOTRE PROPRE générateur de hasard, réglé sur
+    # la graine 42 : avec la même graine, on tire toujours les mêmes fichiers.
+    # Pourquoi un générateur à nous plutôt que random.seed(seed) ?
+    # random.seed() règle le hasard de TOUT le programme : un autre code qui
+    # utilise random serait modifié sans le savoir. Ici, le réglage reste
+    # local à cette fonction. Le tirage obtenu est exactement le même.
+    # Remarque : comme la même graine sert pour pos et pour neg (deux
+    # dossiers de même taille), on tire les mêmes positions dans les deux
+    # listes. C'est sans gravité (les fichiers sont différents) ; on le garde
+    # pour ne pas changer l'échantillon du TP.
+    tirage = random.Random(seed)
+    # sample tire n_reviews fichiers DIFFÉRENTS (sans remise :
     # le même avis ne peut pas être pris deux fois).
-    files = random.sample(files, n_reviews)
+    files = tirage.sample(files, n_reviews)
     # On retrie les fichiers choisis : l'ordre des lignes du tableau est
     # ainsi stable et facile à relire (les review_id suivent l'ordre des noms).
     files = sorted(files)

@@ -527,29 +527,45 @@
   le cache évite de relire l'Excel et de recharger spaCy à chaque fois.</p>
   <table>
     <tr><th>Page</th><th>À quoi elle sert</th></tr>
-    <tr><td>📊 Dashboard</td><td>Vue d'ensemble : chiffres clés du dataset et des modèles</td></tr>
-    <tr><td>🔮 Sentiment Analyzer</td><td>On tape un avis en anglais, on choisit un modèle, il prédit le sentiment</td></tr>
-    <tr><td>🔍 NLP Explorer</td><td>On voit les tokens, lemmes, POS et entités d'un texte</td></tr>
-    <tr><td>🏆 Model Performance</td><td>Comparaison des 4 modèles, graphiques et matrices</td></tr>
-    <tr><td>🗂️ Dataset Explorer</td><td>Filtrer les 7 000 avis et télécharger l'Excel</td></tr>
+    <tr><td>Analyseur de sentiment</td><td>On tape un avis en anglais : le modèle souligne les mots décisifs, donne son verdict dans la marge et compare les 4 prétraitements</td></tr>
+    <tr><td>Tableau de bord</td><td>Vue d'ensemble : chiffres clés du dataset</td></tr>
+    <tr><td>Explorateur NLP</td><td>On voit les tokens, lemmes, POS et entités d'un texte</td></tr>
+    <tr><td>Performances des modèles</td><td>Comparaison des 4 modèles, graphiques et matrices</td></tr>
+    <tr><td>Explorateur de données</td><td>Filtrer les 7 000 avis et télécharger l'Excel</td></tr>
   </table>
   <img class="fig" src="{{img:reports/screenshots/app_2_sentiment_analyzer.png}}">
-  <div class="caption">La page Sentiment Analyzer.</div>
+  <div class="caption">La page Analyseur de sentiment : une « copie corrigée ». Les mots soulignés en rouge poussent vers NÉGATIF, ceux en vert vers POSITIF ; le verdict est écrit dans la marge.</div>
 </section>
 
 <section class="page">
   <span class="tag" style="background:var(--app)">Application</span>
-  <h3>Le code de la page Sentiment Analyzer</h3>
+  <h3>Comment le modèle choisit les mots à souligner</h3>
+  <p>Naive Bayes a appris, pour chaque mot, sa probabilité dans les avis positifs et dans les avis négatifs.
+  La différence des deux (en logarithme) donne le « penchant » du mot : positif = pousse vers POSITIF,
+  négatif = pousse vers NÉGATIF. L'application souligne les mots les plus marqués.</p>
+  {{code:explain_review}}
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--app)">Application</span>
+  <h3>Le code de la page Analyseur de sentiment (1/2)</h3>
   {{code:app_analyzer}}
 </section>
 
 <section class="page">
   <span class="tag" style="background:var(--app)">Application</span>
+  <h3>Le code de la page Analyseur de sentiment (2/2)</h3>
+  <p>Le même avis est passé dans les 4 prétraitements : chaque colonne montre le texte exact que lit le modèle et son verdict.</p>
+  {{code:app_compare}}
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--app)">Application</span>
   <div class="two">
-    <div><img class="fig" src="{{img:reports/screenshots/app_1_dashboard.png}}"><div class="caption">Dashboard</div></div>
-    <div><img class="fig" src="{{img:reports/screenshots/app_3_nlp_explorer.png}}"><div class="caption">NLP Explorer</div></div>
-    <div><img class="fig" src="{{img:reports/screenshots/app_4_model_performance.png}}"><div class="caption">Model Performance</div></div>
-    <div><img class="fig" src="{{img:reports/screenshots/app_5_dataset_explorer.png}}"><div class="caption">Dataset Explorer</div></div>
+    <div><img class="fig" src="{{img:reports/screenshots/app_1_dashboard.png}}"><div class="caption">Tableau de bord</div></div>
+    <div><img class="fig" src="{{img:reports/screenshots/app_3_nlp_explorer.png}}"><div class="caption">Explorateur NLP</div></div>
+    <div><img class="fig" src="{{img:reports/screenshots/app_4_model_performance.png}}"><div class="caption">Performances des modèles</div></div>
+    <div><img class="fig" src="{{img:reports/screenshots/app_5_dataset_explorer.png}}"><div class="caption">Explorateur de données</div></div>
   </div>
   <div class="box retenir"><b class="t">Une application honnête</b>
   Si les modèles ou le fichier Excel n'existent pas encore, l'application le dit clairement au lieu d'afficher de faux résultats.</div>

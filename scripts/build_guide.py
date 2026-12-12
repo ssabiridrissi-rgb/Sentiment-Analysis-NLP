@@ -167,8 +167,11 @@ def snippets():
     s["predict_review"] = ("src/model_training.py", *extract_def("src/model_training.py", "predict_review"))
     s["mcnemar"] = ("notebooks/05_sentiment_classification.ipynb",
                     *extract_notebook_cell("notebooks/05_sentiment_classification.ipynb", "binomtest"))
+    s["explain_review"] = ("src/model_training.py", *extract_def("src/model_training.py", "explain_review"))
     s["app_analyzer"] = ("app/streamlit_app.py", *extract_between("app/streamlit_app.py",
-                         'elif page == "🔮 Sentiment Analyzer"', 'elif page == "🔍 NLP Explorer"'))
+                         'elif page == "Analyseur de sentiment"', '    # ---- Le même avis'))
+    s["app_compare"] = ("app/streamlit_app.py", *extract_between("app/streamlit_app.py",
+                        '    # ---- Le même avis', 'elif page == "Explorateur NLP"'))
     s["test_leak"] = ("tests/test_models.py",
                       *extract_def("tests/test_models.py", "test_train_model_fits_vocabulary_on_train_only"))
     s["test_negations"] = ("tests/test_preprocessing.py",

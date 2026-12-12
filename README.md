@@ -17,7 +17,7 @@
 
 🌐 **Application en ligne : [sentiment-imd.streamlit.app](https://sentiment-imd.streamlit.app/)**
 
-📘 **[Guide complet du projet (PDF, 39 pages)](docs/Guide_Projet_Sentiment_NLP.pdf)** : chaque étape expliquée simplement, avec des captures du code commenté.
+📘 **[Guide complet du projet (PDF, 43 pages)](docs/Guide_Projet_Sentiment_NLP.pdf)** : chaque étape expliquée simplement, avec des captures du code commenté.
 
 <br>
 
@@ -274,7 +274,7 @@ Si les modèles ou le fichier Excel n'existent pas encore, l'application l'indiq
 
 ## 📘 8. Le guide PDF et le code commenté
 
-Le dossier [docs/](docs/) contient un **guide de 39 pages** qui explique tout le projet à un débutant : la problématique, chaque partie avec des **captures du vrai code commenté**, les résultats, un lexique avec analogies et les questions probables d'un oral.
+Le dossier [docs/](docs/) contient un **guide de 43 pages** qui explique tout le projet à un débutant : la problématique, chaque partie avec des **captures du vrai code commenté**, les résultats, un lexique avec analogies et les questions probables d'un oral.
 
 <table>
 <tr>

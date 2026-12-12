@@ -13,13 +13,17 @@
 
 *Un programme lit des avis de films et dit tout seul s'ils sont **positifs** ou **négatifs**.*
 
+[![Ouvrir l'application](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://sentiment-imd.streamlit.app/)
+
+🌐 **Application en ligne : [sentiment-imd.streamlit.app](https://sentiment-imd.streamlit.app/)**
+
 📘 **[Guide complet du projet (PDF, 39 pages)](docs/Guide_Projet_Sentiment_NLP.pdf)** : chaque étape expliquée simplement, avec des captures du code commenté.
 
 <br>
 
-<img src="docs/images/app/live_analyzer.png" width="90%" alt="Sentiment Analyzer : l'avis est classé NEGATIVE à 99,9 %">
+<img src="docs/images/app/live_analyzer.png" width="90%" alt="Analyseur : la copie corrigée, mots décisifs soulignés et verdict dans la marge">
 
-<sub><i>L'application en action : un avis négatif est reconnu avec une probabilité de 99,9 %.</i></sub>
+<sub><i>L'application en action : le modèle souligne les mots décisifs (rouge = négatif, vert = positif), écrit son verdict dans la marge, et compare les 4 prétraitements sur le même avis.</i></sub>
 
 </div>
 
@@ -240,7 +244,7 @@ Détails : [reports/final_report.md](reports/final_report.md).
 
 ## 🖥️ 7. L'application Streamlit
 
-Une application web en 5 pages, qui utilise les vrais modèles entraînés (aucun résultat inventé).
+Une application web en 5 pages, qui utilise les vrais modèles entraînés (aucun résultat inventé). **À tester en ligne : [sentiment-imd.streamlit.app](https://sentiment-imd.streamlit.app/)**
 
 | Page | Rôle |
 |---|---|
@@ -252,15 +256,15 @@ Une application web en 5 pages, qui utilise les vrais modèles entraînés (aucu
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/app/live_dashboard.png" alt="Dashboard"><p align="center"><b>📊 Dashboard</b></p></td>
-<td width="50%"><img src="docs/images/app/live_analyzer.png" alt="Sentiment Analyzer"><p align="center"><b>🔮 Sentiment Analyzer</b></p></td>
+<td width="50%"><img src="docs/images/app/live_dashboard.png" alt="Dashboard"><p align="center"><b>Tableau de bord</b></p></td>
+<td width="50%"><img src="docs/images/app/live_analyzer.png" alt="Sentiment Analyzer"><p align="center"><b>Analyseur de sentiment</b></p></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/app/live_nlp_explorer.png" alt="NLP Explorer"><p align="center"><b>🔍 NLP Explorer</b></p></td>
-<td width="50%"><img src="docs/images/app/live_performance.png" alt="Model Performance"><p align="center"><b>🏆 Model Performance</b></p></td>
+<td width="50%"><img src="docs/images/app/live_nlp_explorer.png" alt="NLP Explorer"><p align="center"><b>Explorateur NLP</b></p></td>
+<td width="50%"><img src="docs/images/app/live_performance.png" alt="Model Performance"><p align="center"><b>Performances des modèles</b></p></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/app/live_dataset.png" alt="Dataset Explorer"><p align="center"><b>🗂️ Dataset Explorer</b></p></td>
+<td colspan="2"><img src="docs/images/app/live_dataset.png" alt="Dataset Explorer"><p align="center"><b>Explorateur de données</b></p></td>
 </tr>
 </table>
 
@@ -350,7 +354,9 @@ Sentiment-Analysis-NLP/
 ├── reports/  outputs/                       figures, captures, rapport final, métriques, prédictions
 ├── docs/                                    guide PDF + captures du code
 ├── scripts/build_guide.py                   régénère le guide PDF
-├── requirements.txt  run_project.ps1
+├── requirements.txt               dépendances de l'application (utilisé en ligne)
+├── requirements-dev.txt           + notebooks, tests, guide PDF
+├── run_project.ps1
 ```
 
 Tout le code de `src/`, `app/`, `tests/` et des notebooks est **commenté en français, pas à pas**, pour être lisible par un débutant.
@@ -363,7 +369,7 @@ Tout le code de `src/`, `app/`, `tests/` et des notebooks est **commenté en fra
 # 1. Environnement et bibliothèques (installe aussi le modèle spaCy en_core_web_sm)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt          # tout le projet (requirements.txt seul suffit pour l'application)
 
 # 2. Tout exécuter d'un coup : dataset, 5 notebooks, tests
 .\run_project.ps1
@@ -376,7 +382,7 @@ python -m pytest tests -v
 ```
 
 - Les ressources NLTK se téléchargent automatiquement au premier import si elles manquent.
-- Le notebook 04 analyse 7 000 avis avec spaCy : compter **environ 20 minutes**. Le premier affichage de l'application lit l'Excel (~1 min), ensuite il est en cache.
+- Le notebook 04 analyse 7 000 avis avec spaCy : compter **environ 20 minutes**. Le premier affichage de l'application lit l'Excel (quelques secondes), ensuite il est en cache.
 - Les 4 modèles `.joblib` (~20 Mo) sont inclus pour que l'application fonctionne directement, aussi en ligne ; le notebook 05 les recrée.
 
 <details>
@@ -421,6 +427,6 @@ $env:PYTHONPATH = ".venv\Lib\site-packages"
 
 **Technologies** : Python 3.12 · spaCy 3.8 (`en_core_web_sm`) · NLTK 3.10 · pandas · openpyxl · scikit-learn · matplotlib / seaborn · Streamlit · Jupyter · joblib · pytest
 
-Versions exactes : [requirements.txt](requirements.txt)
+Versions exactes : [requirements.txt](requirements.txt) (application) et [requirements-dev.txt](requirements-dev.txt) (tout le projet)
 
 </div>

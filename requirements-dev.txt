@@ -1,0 +1,14 @@
+# =============================================================
+# requirements-dev.txt : TOUT le projet (application + notebooks + tests + guide PDF)
+# Installation : pip install -r requirements-dev.txt
+# =============================================================
+-r requirements.txt          # d'abord tout ce qu'il faut pour l'application
+
+matplotlib==3.11.2           # graphiques des notebooks (src/visualization.py)
+seaborn==0.13.2
+jupyter==1.1.1               # exécuter les notebooks
+ipykernel==7.4.0
+nbconvert==7.17.2            # exécuter les notebooks depuis run_project.ps1
+pytest==9.2.0                # tests automatiques
+playwright==1.65.3           # captures displaCy en PNG et guide PDF (scripts/build_guide.py)
+pygments==2.21.0             # coloration du code dans le guide PDF

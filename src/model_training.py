@@ -211,6 +211,23 @@ def get_cached_model(model_name):
     return bundle
 
 
+def count_known_words(text, model_name):
+    """Compte combien de mots (ou paires de mots) de l'avis le modèle connaît.
+
+    Si la réponse est 0 (avis en espagnol, emojis seulement...), le vectorizer
+    ne produit que des zéros : Naive Bayes répond alors 50 / 50, ce qui n'a
+    aucun sens. L'application s'en sert pour prévenir l'utilisateur.
+
+    Exemple : count_known_words("😀😀😀", "original") -> 0
+    """
+    bundle = get_cached_model(model_name)
+    # Même préparation qu'à l'entraînement, puis traduction en compteurs.
+    prepared = prepare_text(text, model_name)
+    X = bundle["vectorizer"].transform([prepared])
+    # X.nnz = nombre de cases non nulles = nombre de termes reconnus.
+    return int(X.nnz)
+
+
 def predict_review(text, model_name):
     """Prédit le sentiment d'un nouvel avis brut.
 
@@ -255,3 +272,48 @@ def predict_review(text, model_name):
     # 6. float(...) convertit les nombres numpy en nombres Python simples
     #    (plus faciles à afficher et à manipuler).
     return label, float(proba_neg), float(proba_pos)
+
+
+def explain_review(text, model_name):
+    """Explique la décision : quel poids le modèle donne à chaque mot de l'avis.
+
+    Ce qu'elle reçoit :
+        text       : l'avis brut ;
+        model_name : le modèle à utiliser (comme pour predict_review).
+
+    Ce qu'elle renvoie :
+        Un couple (prepared, scores) :
+        - prepared : le texte tel que le modèle le lit (après prétraitement) ;
+        - scores   : un dictionnaire {terme: score} pour chaque terme connu
+                     présent dans l'avis (mots seuls et paires de mots).
+
+    Comment lire un score :
+        Naive Bayes apprend, pour chaque terme, une probabilité dans les avis
+        positifs et une dans les avis négatifs (en logarithme :
+        feature_log_prob_). La différence des deux donne le "penchant" du mot :
+        - score > 0 : le mot pousse vers POSITIF ("brilliant") ;
+        - score < 0 : le mot pousse vers NÉGATIF ("boring") ;
+        - score proche de 0 : le mot ne compte presque pas ("movie").
+
+    Petit exemple :
+        explain_review("A boring film.", "original")
+        -> ("a boring film.", {"boring": -2.1, "film": 0.1, "boring film": -1.4})
+           (valeurs indicatives)
+    """
+    bundle = get_cached_model(model_name)
+    vectorizer = bundle["vectorizer"]
+    model = bundle["model"]
+    # 1. Même préparation qu'à l'entraînement, puis traduction en compteurs.
+    prepared = prepare_text(text, model_name)
+    X = vectorizer.transform([prepared])
+    # 2. La liste de tous les termes du vocabulaire (même ordre que les colonnes).
+    vocabulary = vectorizer.get_feature_names_out()
+    # 3. Le penchant de chaque terme : log P(terme | positif) - log P(terme | négatif).
+    #    Ligne 1 = classe POSITIVE, ligne 0 = classe NEGATIVE.
+    penchants = model.feature_log_prob_[1] - model.feature_log_prob_[0]
+    # 4. On ne garde que les termes présents dans cet avis.
+    #    X.indices = les numéros des colonnes non nulles (les termes reconnus).
+    scores = {}
+    for column in X.indices:
+        scores[str(vocabulary[column])] = float(penchants[column])
+    return prepared, scores

@@ -52,21 +52,21 @@
 #
 # LES 5 PAGES DE L'APPLICATION (choisies dans la barre latérale)
 # --------------------------------------------------------------
-# 1. 📊 Dashboard          : chiffres clés du dataset (nombre d'avis,
+# 1. Tableau de bord        : chiffres clés du dataset (nombre d'avis,
 #                            positifs, négatifs, train, test), répartition
 #                            des sentiments, moyennes linguistiques et
 #                            graphiques produits par les notebooks.
-# 2. 🔮 Sentiment Analyzer : on écrit un avis en anglais, on choisit un
+# 2. Analyseur de sentiment : on écrit un avis en anglais, on choisit un
 #                            des modèles entraînés, et on obtient une
 #                            VRAIE prédiction (POSITIVE / NEGATIVE) avec
 #                            ses probabilités + quelques infos spaCy.
-# 3. 🔍 NLP Explorer       : montre comment spaCy et NLTK "voient" un avis
+# 3. Explorateur NLP        : montre comment spaCy et NLTK "voient" un avis
 #                            (tokens, POS, lemmes, stems, stopwords,
 #                            entités, phrases, schémas displaCy).
-# 4. 🏆 Model Performance  : compare les 4 modèles (accuracy, precision,
+# 4. Performances modèles   : compare les 4 modèles (accuracy, precision,
 #                            recall, F1) et affiche leurs matrices de
 #                            confusion.
-# 5. 🗂️ Dataset Explorer   : parcourir les 7 000 avis du fichier Excel avec
+# 5. Explorateur de données : parcourir les 7 000 avis du fichier Excel avec
 #                            des filtres, voir des statistiques et
 #                            télécharger le fichier Excel.
 #
@@ -99,13 +99,14 @@ sys.path.insert(0, str(ROOT))
 # - apply_style, page_header, sentiment_badge : petits outils d'affichage (app/components/ui.py)
 # - les chemins et la liste des expériences viennent de src/config.py
 #   (un seul endroit pour tous les réglages = pas de chemins copiés-collés partout)
-from app.components.ui import apply_style, page_header, sentiment_badge
+from app.components.ui import (apply_style, margin_verdict, page_header,
+                               preprocessing_card, underlined_review)
 from src.config import EXCEL_PATH, EXPERIMENTS, FIGURES_DIR, METRICS_DIR
 
 # Réglages généraux de la page : titre de l'onglet du navigateur, icône,
 # et layout="wide" pour utiliser toute la largeur de l'écran.
 # Remarque : st.set_page_config doit être le premier appel Streamlit du script.
-st.set_page_config(page_title="Sentiment AI", page_icon="🎬", layout="wide")
+st.set_page_config(page_title="Sentiment AI — la copie corrigée", page_icon="✍️", layout="wide")
 # On ajoute notre petit CSS (couleurs des badges, cartes des métriques...).
 apply_style()
 
@@ -113,11 +114,14 @@ apply_style()
 # -------------------------------------------------------------
 # Chargement des données (mis en cache : lu une seule fois)
 # -------------------------------------------------------------
-# Le décorateur @st.cache_data "enveloppe" la fonction juste en dessous :
-# - le 1er appel lit vraiment l'Excel (lent, ~1 min) ;
-# - les appels suivants renvoient directement le résultat mémorisé.
+# Le décorateur @st.cache_resource "enveloppe" la fonction juste en dessous :
+# - le 1er appel lit vraiment l'Excel (quelques secondes) ;
+# - les appels suivants renvoient directement LE MÊME tableau, partagé par
+#   tous les visiteurs, sans le recopier à chaque clic (cache_data, lui,
+#   renverrait une copie de plusieurs dizaines de Mo à chaque fois).
+#   C'est sans risque car l'application ne modifie jamais ce tableau.
 # show_spinner affiche un message d'attente pendant la toute première lecture.
-@st.cache_data(persist="disk", show_spinner="Lecture du fichier Excel (seulement la première fois, ~1 min)...")
+@st.cache_resource(show_spinner="Chargement des données (la première fois seulement, quelques secondes)...")
 def load_dataset(excel_date):
     """Lit le fichier Excel (feuilles train + test) et renvoie un seul tableau.
 
@@ -126,8 +130,7 @@ def load_dataset(excel_date):
         Si on régénère l'Excel, sa date change : Streamlit relit donc le
         nouveau fichier au lieu de montrer l'ancienne version.
 
-    persist="disk" : le résultat est gardé sur le disque, la lecture lente
-    de l'Excel (7 000 lignes) n'est faite qu'une seule fois.
+    Le tableau est lu une seule fois puis gardé en mémoire (voir le décorateur).
 
     Renvoie :
         - un DataFrame pandas avec les 7 000 avis (5 000 train puis 2 000 test),
@@ -198,30 +201,31 @@ def show_image(path, caption=""):
         st.image(str(path), caption=caption, width="stretch")
     else:
         # st.info = encadré bleu d'information (pas une erreur bloquante)
-        st.info(f"Image non disponible : {path.name} (exécutez les notebooks).")
+        st.info(f"Image indisponible : {path.name} (lancez d'abord les notebooks).")
 
 
 # -------------------------------------------------------------
 # Barre latérale : navigation
 # -------------------------------------------------------------
 # Tout ce qui commence par "st.sidebar." s'affiche dans la colonne de gauche.
-st.sidebar.markdown("## 🎬 Sentiment AI")
-st.sidebar.caption("Movie Review Intelligence")
+st.sidebar.markdown("## Sentiment AI")
+st.sidebar.caption("Analyse de sentiment d'avis de films IMDb")
 # st.sidebar.radio affiche une liste de boutons ronds (un seul choix possible).
 # Il RENVOIE le texte de l'option cochée : c'est ce texte, stocké dans "page",
 # qui décide plus bas quelle page afficher (les grands if / elif).
 # Comme le script est relu à chaque clic, changer d'option = relire le script
 # avec une nouvelle valeur de "page".
 page = st.sidebar.radio("Navigation", [
-    "📊 Dashboard",
-    "🔮 Sentiment Analyzer",
-    "🔍 NLP Explorer",
-    "🏆 Model Performance",
-    "🗂️ Dataset Explorer",
+    "Analyseur de sentiment",
+    "Tableau de bord",
+    "Explorateur NLP",
+    "Performances des modèles",
+    "Explorateur de données",
 ])
 # Trait de séparation horizontal
 st.sidebar.divider()
 st.sidebar.caption("IMDb Large Movie Review Dataset · spaCy · NLTK · Multinomial Naive Bayes")
+st.sidebar.caption("Code source : github.com/ssabiridrissi-rgb/Sentiment-Analysis-NLP")
 
 # On charge le dataset UNE fois ici, avant les pages, car plusieurs pages
 # l'utilisent. Grâce au cache, cette ligne est presque instantanée après
@@ -235,26 +239,26 @@ dataset = load_dataset(excel_date)
 # PAGE 1 : DASHBOARD
 # =============================================================
 # Vue d'ensemble : combien d'avis, quelle répartition, quelles moyennes.
-if page == "📊 Dashboard":
-    page_header("Sentiment AI — Movie Review Intelligence", "Analyze. Understand. Predict.")
+if page == "Tableau de bord":
+    page_header("Tableau de bord", "7 000 avis IMDb analysés : répartition des sentiments et statistiques linguistiques.")
 
     # Sans Excel, cette page n'a rien à montrer : message rouge puis arrêt
     # du script (st.stop) pour ne pas exécuter le code qui suit et planterait.
     if dataset is None:
-        st.error("Le fichier Excel n'existe pas encore. Exécutez notebooks/04_excel_data_analysis.ipynb.")
+        st.error("Le fichier Excel n'existe pas encore. Lancez notebooks/04_excel_data_analysis.ipynb.")
         st.stop()
 
     # Chiffres clés
     # st.columns(5) découpe la largeur en 5 colonnes côte à côte.
     col1, col2, col3, col4, col5 = st.columns(5)
     # f"{nombre:,}" ajoute un séparateur de milliers : 7000 -> "7,000".
-    col1.metric("Total reviews", f"{len(dataset):,}")
+    col1.metric("Avis au total", f"{len(dataset):,}")
     # (dataset['label'] == 1) donne une colonne de True/False ;
     # .sum() compte les True (True vaut 1, False vaut 0).
-    col2.metric("Positive", f"{(dataset['label'] == 1).sum():,}")
-    col3.metric("Negative", f"{(dataset['label'] == 0).sum():,}")
+    col2.metric("Positifs", f"{(dataset['label'] == 1).sum():,}")
+    col3.metric("Négatifs", f"{(dataset['label'] == 0).sum():,}")
     # Même astuce pour compter les avis d'entraînement et de test.
-    col4.metric("Train", f"{(dataset['split'] == 'train').sum():,}")
+    col4.metric("Entraînement", f"{(dataset['split'] == 'train').sum():,}")
     col5.metric("Test", f"{(dataset['split'] == 'test').sum():,}")
 
     # Ligne vide : petit espace visuel
@@ -263,15 +267,15 @@ if page == "📊 Dashboard":
     left, right = st.columns(2)
     # "with left:" = tout ce qui est indenté dessous s'affiche dans la colonne de gauche
     with left:
-        st.subheader("Sentiment distribution")
+        st.subheader("Répartition des sentiments")
         # pd.crosstab compte les avis pour chaque couple (split, sentiment) :
         # un petit tableau 2 x 2 (train/test en lignes, NEGATIVE/POSITIVE en colonnes).
         distribution = pd.crosstab(dataset["split"], dataset["sentiment"])
         # Diagramme en barres : rouge pour NEGATIVE, bleu pour POSITIVE
         # (les colonnes sont dans l'ordre alphabétique). stack=False = barres côte à côte.
-        st.bar_chart(distribution, color=["#C8414B", "#2E6FBF"], stack=False)
+        st.bar_chart(distribution, color=["#c8102e", "#1f7a4d"], stack=False)
     with right:
-        st.subheader("Linguistic statistics (mean per review)")
+        st.subheader("Statistiques linguistiques (moyenne par avis)")
         # Les colonnes numériques calculées par spaCy dans le notebook 04
         columns = ["char_count", "token_count", "sentence_count", "noun_count",
                    "verb_count", "adjective_count", "adverb_count"]
@@ -281,7 +285,7 @@ if page == "📊 Dashboard":
         st.dataframe(dataset.groupby("sentiment")[columns].mean().round(1).T, width="stretch")
 
     # Graphiques déjà enregistrés en PNG par les notebooks (on ne les recalcule pas ici)
-    st.subheader("Exploratory charts (training data)")
+    st.subheader("Graphiques exploratoires (données d'entraînement)")
     c1, c2 = st.columns(2)
     with c1:
         show_image(FIGURES_DIR / "mean_features_by_sentiment.png")
@@ -290,111 +294,106 @@ if page == "📊 Dashboard":
 
 
 # =============================================================
-# PAGE 2 : SENTIMENT ANALYZER
+# PAGE 2 : ANALYSEUR DE SENTIMENT
 # =============================================================
 # L'utilisateur écrit un avis, un vrai modèle entraîné le classe.
-elif page == "🔮 Sentiment Analyzer":
-    page_header("Sentiment Analyzer", "Write an English movie review and let a trained model classify it.")
-
-    # On cherche les modèles réellement présents sur le disque
+elif page == "Analyseur de sentiment":
+    page_header("Analyseur de sentiment",
+                "Le modèle corrige l'avis comme une copie : il souligne les mots décisifs "
+                "(vert = positif, rouge = négatif) et écrit son verdict dans la marge.")
+    # On ne propose que les modèles réellement entraînés.
     available = trained_models()
-    # Liste vide = aucun modèle entraîné : on prévient et on s'arrête
-    # (pas de fausse prédiction).
     if not available:
-        st.error("Aucun modèle entraîné n'est disponible. Exécutez notebooks/05_sentiment_classification.ipynb.")
+        st.error("Aucun modèle entraîné n'est disponible. Lancez notebooks/05_sentiment_classification.ipynb.")
         st.stop()
 
-    # Le sélecteur ne propose que les modèles réellement entraînés
-    # format_func change seulement le texte AFFICHÉ : l'utilisateur voit
-    # "spaCy Lemmatization", mais model_name reçoit la clé "spacy_lemma".
-    # EXPERIMENTS[name] est un couple (nom lisible, colonne Excel) : [0] = nom lisible.
-    model_name = st.selectbox("Model", available, format_func=lambda name: EXPERIMENTS[name][0])
-    # Grande zone de texte ; "placeholder" est un exemple grisé qui disparaît quand on tape.
-    text = st.text_area("Your review (English)", height=160,
-                        placeholder="The story was predictable, but the acting was brilliant...")
+    # Ligne du haut : le choix du modèle (étroit) à côté de la zone de texte.
+    left, right = st.columns([3, 1])
+    with right:
+        # format_func : on affiche le joli nom ("spaCy Lemmatization")
+        # mais la variable model_name garde le nom technique ("spacy_lemma").
+        model_name = st.selectbox("Modèle", available, format_func=lambda name: EXPERIMENTS[name][0])
+    with left:
+        # max_chars=5000 : évite qu'un texte géant bloque l'application.
+        text = st.text_area("Votre avis (en anglais, comme les avis IMDb)", height=130, max_chars=5000,
+                            value="The story was predictable and the ending was boring, "
+                                  "but the acting was brilliant and the music was wonderful.")
+    analyze = st.button("Analyser", type="primary")
 
-    # st.button renvoie True uniquement lors de l'exécution qui suit le clic.
-    # Le reste du temps il vaut False : le résultat ne s'affiche donc qu'après un clic.
-    if st.button("Analyze sentiment", type="primary"):
-        # .strip() enlève les espaces au début et à la fin :
-        # un texte fait seulement d'espaces est considéré comme vide.
-        if text.strip() == "":
-            st.warning("Écrivez d'abord un commentaire.")
+    # Sans clic sur le bouton, on s'arrête ici (la page reste simple).
+    if not analyze:
+        st.stop()
+    if text.strip() == "":
+        st.warning("Écrivez d'abord un avis.")
+        st.stop()
+
+    with st.spinner("Analyse en cours (spaCy met quelques secondes à se charger la première fois)..."):
+        # Import ici (et pas en haut) : ces modules chargent spaCy, ce qui est lent.
+        from src.feature_engineering import prepare_text
+        from src.model_training import count_known_words, explain_review, predict_review
+        # Garde-fou : si aucun mot n'est connu, la prédiction n'a aucun sens.
+        if count_known_words(text, model_name) == 0:
+            st.warning("Aucun mot de cet avis n'est connu du modèle (texte non anglais ou "
+                       "emojis seulement) : la prédiction n'aurait aucun sens.")
             st.stop()
+        label, proba_neg, proba_pos = predict_review(text, model_name)   # vraie prédiction du modèle
+        prepared, scores = explain_review(text, model_name)               # poids de chaque mot
+        spacy_tools, _ = load_nlp_tools()
+        analysis = spacy_tools.analyze_review(text)
 
-        # st.spinner affiche une petite roue qui tourne pendant le calcul
-        with st.spinner("Analyse en cours (le premier chargement de spaCy prend quelques secondes)..."):
-            # Import ici (et pas en haut du fichier) : spaCy n'est chargé que si on en a besoin
-            from src.model_training import predict_review
-            # predict_review recharge le modèle choisi (vectorizer + Naive Bayes),
-            # prépare le texte EXACTEMENT comme à l'entraînement, puis prédit.
-            # Il renvoie 3 valeurs : le label (0 ou 1), P(NEGATIVE), P(POSITIVE).
-            label, proba_neg, proba_pos = predict_review(text, model_name)   # vraie prédiction du modèle
-            # On récupère spaCy (en cache) ; "_" = on ignore NLTK, inutile ici.
-            spacy_tools, _ = load_nlp_tools()
-            # Analyse linguistique de l'avis (tokens, phrases, POS, entités...) :
-            # analysis est un dictionnaire.
-            analysis = spacy_tools.analyze_review(text)
+    # ---- La copie corrigée : l'avis souligné à gauche, le verdict dans la marge à droite.
+    st.write("")
+    copy_column, margin_column = st.columns([2.2, 1], gap="large")
+    with copy_column:
+        st.markdown("#### Ce que le modèle lit")
+        st.html(underlined_review(prepared, scores))
+        st.html('<div class="legende"><span class="mot-pos">souligné vert</span> : pousse vers '
+                'POSITIF &nbsp;·&nbsp; <span class="mot-neg">souligné rouge</span> : pousse vers '
+                f'NÉGATIF &nbsp;·&nbsp; modèle : {EXPERIMENTS[model_name][0]} '
+                '(CountVectorizer + MultinomialNB)</div>')
+    with margin_column:
+        st.html(margin_verdict(label, proba_neg, proba_pos))
 
-        st.markdown("#### Result")
-        # sentiment_badge renvoie du HTML (un <span> coloré) :
-        # unsafe_allow_html=True est nécessaire pour que Streamlit l'interprète
-        # au lieu de l'afficher comme du texte brut.
-        st.markdown(sentiment_badge(label), unsafe_allow_html=True)
-        st.caption(f"Model used: {EXPERIMENTS[model_name][0]} (CountVectorizer + MultinomialNB)")
+    # ---- Le même avis passé dans les 4 prétraitements, côte à côte.
+    st.divider()
+    st.markdown("#### Le même avis, 4 prétraitements")
+    st.caption("Chaque modèle lit une version différente du texte. Voici exactement ce qu'il "
+               "reçoit, et ce qu'il en conclut.")
+    columns = st.columns(len(available))
+    # zip associe chaque colonne à un modèle : (colonne 1, modèle 1), (colonne 2, modèle 2)...
+    for column, other_model in zip(columns, available):
+        other_text = prepare_text(text, other_model)
+        other_label, _, other_pos = predict_review(text, other_model)
+        column.html(preprocessing_card(EXPERIMENTS[other_model][0], other_text, other_label, other_pos))
 
-        # Les deux probabilités côte à côte ; ":.1%" = format pourcentage
-        # avec 1 décimale (0.873 -> "87.3%").
-        col1, col2 = st.columns(2)
-        col1.metric("P(POSITIVE)", f"{proba_pos:.1%}")
-        col2.metric("P(NEGATIVE)", f"{proba_neg:.1%}")
-        # Barre de progression remplie selon P(POSITIVE) (valeur entre 0 et 1)
-        st.progress(proba_pos, text="Probability of POSITIVE")
-        # Avertissement honnête : les probabilités de Naive Bayes sont souvent
-        # exagérées, il ne faut pas les lire comme une certitude.
-        st.caption("Naive Bayes donne souvent des probabilités extrêmes (proches de 0 % ou 100 %) : "
-                   "il additionne les indices de chaque mot comme s'ils étaient indépendants. "
-                   "Lisez-les comme un score, pas comme une certitude.")
-
-        st.markdown("#### Linguistic information (spaCy)")
-        col1, col2, col3, col4 = st.columns(4)
-        # "Words" = découpage naïf sur les espaces ; "Tokens" = découpage spaCy
-        # (la ponctuation et "n't" comptent comme des tokens séparés) :
-        # comparer les deux montre l'intérêt d'un vrai tokenizer.
-        col1.metric("Words", len(text.split()))
-        col2.metric("Tokens", analysis["token_count"])
-        col3.metric("Sentences", analysis["sentence_count"])
-        col4.metric("Entities", len(analysis["entities"]))
-
-        # analysis["pos_tags"] est une liste de couples (mot, catégorie).
-        # On garde seulement les mots étiquetés ADJ (adjectifs) : ce sont
-        # souvent eux qui portent l'opinion ("brilliant", "boring"...).
-        adjectives = [word for word, pos in analysis["pos_tags"] if pos == "ADJ"]
-        # ", ".join(...) colle les mots avec une virgule ; "—" si la liste est vide.
-        st.write("**Adjectives:**", ", ".join(adjectives) if adjectives else "—")
-        # Chaque entité est un couple (texte, type), affiché "Tom Hanks (PERSON)".
-        # Si la chaîne obtenue est vide, "or" la remplace par "—".
-        st.write("**Entities:**", ", ".join(f"{t} ({l})" for t, l in analysis["entities"]) or "—")
-        # Zone repliable : on peut relire l'avis analysé en cliquant dessus.
-        with st.expander("Analyzed review"):
-            st.write(text)
-
+    # ---- Les informations linguistiques données par spaCy.
+    st.divider()
+    st.markdown("#### Informations linguistiques (spaCy)")
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Mots", len(text.split()))
+    col2.metric("Tokens", analysis["token_count"])
+    col3.metric("Phrases", analysis["sentence_count"])
+    col4.metric("Entités", len(analysis["entities"]))
+    # On garde les mots dont la catégorie grammaticale (POS) est "ADJ" (adjectif).
+    adjectives = [word for word, pos in analysis["pos_tags"] if pos == "ADJ"]
+    st.write("**Adjectifs :**", ", ".join(adjectives) if adjectives else "—")
+    st.write("**Entités :**", ", ".join(f"{t} ({l})" for t, l in analysis["entities"]) or "—")
 
 # =============================================================
 # PAGE 3 : NLP EXPLORER
 # =============================================================
 # Page "loupe" : on regarde un avis mot par mot, vu par spaCy et par NLTK.
-elif page == "🔍 NLP Explorer":
-    page_header("NLP Explorer", "Inspect how spaCy and NLTK see a review.")
+elif page == "Explorateur NLP":
+    page_header("Explorateur NLP", "Regardez un avis mot par mot, tel que spaCy et NLTK le voient.")
 
     # Les deux boîtes à outils, chargées une seule fois grâce au cache
     spacy_tools, nltk_tools = load_nlp_tools()
 
     # Choix de l'avis : un avis du dataset ou un texte personnel
     # horizontal=True : les deux boutons ronds sont sur la même ligne.
-    source = st.radio("Review source", ["From the dataset", "My own text"], horizontal=True)
+    source = st.radio("Source de l'avis", ["Depuis le dataset", "Mon propre texte"], horizontal=True)
     # On ne peut piocher dans le dataset que s'il existe (Excel créé).
-    if source == "From the dataset" and dataset is not None:
+    if source == "Depuis le dataset" and dataset is not None:
         # Liste déroulante de tous les identifiants d'avis (ex : train_pos_00001)
         review_id = st.selectbox("review_id", dataset["review_id"])
         # On retrouve la ligne qui a cet identifiant et on prend son texte :
@@ -404,7 +403,9 @@ elif page == "🔍 NLP Explorer":
     else:
         # Sinon : zone de texte libre, pré-remplie avec un exemple qui contient
         # une négation ("didn't") et des entités (Tom Hanks, New York).
-        text = st.text_area("Review", "I didn't like the plot, but Tom Hanks was great in New York.")
+        # max_chars=5000 : même limite que sur la page Analyseur de sentiment.
+        text = st.text_area("Avis", "I didn't like the plot, but Tom Hanks was great in New York.",
+                            max_chars=5000)
 
     # Si la zone de texte est vide, il n'y a rien à analyser : on le dit et on
     # s'arrête là (sinon l'onglet displaCy planterait, faute de phrase à dessiner).
@@ -413,7 +414,7 @@ elif page == "🔍 NLP Explorer":
         st.stop()
 
     # On réaffiche le texte original en lecture seule (disabled=True = non modifiable).
-    st.text_area("Original text", text, height=120, disabled=True)
+    st.text_area("Texte original", text, height=120, disabled=True)
 
     # Analyse spaCy de l'avis
     # clean_text remplace les balises "<br />" par des espaces dans une COPIE :
@@ -424,7 +425,7 @@ elif page == "🔍 NLP Explorer":
     nltk_tokens = nltk_tools.nltk.word_tokenize(spacy_tools.clean_text(text))
 
     # 6 onglets ; tabs est une liste, tabs[0] = le premier onglet, etc.
-    tabs = st.tabs(["Tokens & POS", "Lemmas & Stems", "Stopwords", "Entities", "Sentences", "displaCy"])
+    tabs = st.tabs(["Tokens et POS", "Lemmes et racines", "Mots vides", "Entités", "Phrases", "displaCy"])
 
     # --- Onglet 1 : chaque token avec sa catégorie grammaticale ---
     with tabs[0]:
@@ -447,8 +448,8 @@ elif page == "🔍 NLP Explorer":
             if token.is_alpha:
                 # Lemme = forme du dictionnaire ("movies" -> "movie") ;
                 # Stem  = on coupe la fin du mot ("movies" -> "movi").
-                rows.append({"token": token.text, "spaCy lemma": token.lemma_,
-                             "NLTK stem": nltk_tools.stemmer.stem(token.text)})
+                rows.append({"token": token.text, "lemme spaCy": token.lemma_,
+                             "racine NLTK": nltk_tools.stemmer.stem(token.text)})
         st.dataframe(pd.DataFrame(rows), width="stretch", height=400)
 
     # --- Onglet 3 : mots outils (stopwords) ---
@@ -458,14 +459,14 @@ elif page == "🔍 NLP Explorer":
         # remove_stopwords enlève stopwords et ponctuation MAIS garde les
         # négations : sans "not", "not good" deviendrait "good" et le sens s'inverserait !
         filtered = spacy_tools.remove_stopwords(doc)
-        st.write(f"**spaCy stopwords found ({len(stopwords)}):**", ", ".join(stopwords))
-        st.write("**Text after filtering (negations kept):**", " ".join(filtered))
+        st.write(f"**Mots vides spaCy trouvés ({len(stopwords)}) :**", ", ".join(stopwords))
+        st.write("**Texte après filtrage (négations conservées) :**", " ".join(filtered))
 
     # --- Onglet 4 : entités nommées (personnes, lieux, dates...) ---
     with tabs[3]:
         # doc.ents = liste des entités trouvées par spaCy
         if len(doc.ents) == 0:
-            st.info("No named entity detected in this review.")
+            st.info("Aucune entité nommée détectée dans cet avis.")
         else:
             rows = []
             for ent in doc.ents:
@@ -482,27 +483,33 @@ elif page == "🔍 NLP Explorer":
             st.write(f"**{number}.** {sentence.text}")
         # Comparaison avec NLTK : nombre de phrases et de tokens trouvés par NLTK.
         # Les deux bibliothèques ne découpent pas toujours de la même façon.
-        st.caption(f"NLTK sent_tokenize finds {len(nltk_tools.nltk.sent_tokenize(spacy_tools.clean_text(text)))} sentence(s); "
-                   f"NLTK word_tokenize finds {len(nltk_tokens)} tokens.")
+        st.caption(f"NLTK sent_tokenize trouve {len(nltk_tools.nltk.sent_tokenize(spacy_tools.clean_text(text)))} phrase(s) ; "
+                   f"NLTK word_tokenize trouve {len(nltk_tokens)} tokens.")
 
     # --- Onglet 6 : visualisations displaCy (outil de dessin de spaCy) ---
     with tabs[5]:
         # Import local : displacy n'est utile que dans cet onglet
         from spacy import displacy
-        st.markdown("**Named entities**")
+        st.markdown("**Entités nommées**")
         # displacy.render(..., jupyter=False) renvoie du HTML (le texte avec les
         # entités surlignées) ; st.html l'affiche tel quel dans la page.
         st.html(displacy.render(doc, style="ent", jupyter=False))
-        st.markdown("**Dependency parse (first sentence)**")
+        st.markdown("**Arbre de dépendances (première phrase)**")
         # On ne dessine que la 1re phrase : l'arbre d'un avis entier serait
         # beaucoup trop large. .as_doc() en fait un petit doc indépendant.
-        first_sentence = list(doc.sents)[0].as_doc()
-        # style="dep" = arbre des dépendances (qui dépend de qui dans la phrase),
-        # renvoyé sous forme d'image SVG ; "distance" = espace entre les mots.
-        svg = displacy.render(first_sentence, style="dep", jupyter=False, options={"distance": 100})
-        # On place le SVG dans un cadre blanc qui défile horizontalement (overflow-x:auto)
-        # pour que l'arbre reste lisible même en thème sombre.
-        st.html(f'<div style="overflow-x:auto;background:white;border-radius:8px">{svg}</div>')
+        sentences = list(doc.sents)
+        # Un texte fait seulement de balises "<br />" devient vide après nettoyage :
+        # il n'y a alors aucune phrase à dessiner.
+        if len(sentences) == 0:
+            st.info("Aucune phrase à dessiner après nettoyage du texte.")
+        else:
+            first_sentence = sentences[0].as_doc()
+            # style="dep" = arbre des dépendances (qui dépend de qui dans la phrase),
+            # renvoyé sous forme d'image SVG ; "distance" = espace entre les mots.
+            svg = displacy.render(first_sentence, style="dep", jupyter=False, options={"distance": 100})
+            # On place le SVG dans un cadre blanc qui défile horizontalement (overflow-x:auto)
+            # pour que l'arbre reste lisible même en thème sombre.
+            st.html(f'<div style="overflow-x:auto;background:white;border:1px solid #e7e3d8;border-radius:4px">{svg}</div>')
 
 
 # =============================================================
@@ -510,13 +517,13 @@ elif page == "🔍 NLP Explorer":
 # =============================================================
 # Comparaison des 4 modèles : même données, mêmes métriques, seul le
 # prétraitement du texte change.
-elif page == "🏆 Model Performance":
-    page_header("Model Performance", "Four preprocessing strategies, same train/test data, same metrics.")
+elif page == "Performances des modèles":
+    page_header("Performances des modèles", "Quatre prétraitements, mêmes données d'entraînement et de test, mêmes métriques.")
 
     # Le fichier CSV des résultats est créé par le notebook 05
     csv_path = METRICS_DIR / "model_comparison.csv"
     if not csv_path.exists():
-        st.error("Aucun résultat disponible. Exécutez notebooks/05_sentiment_classification.ipynb.")
+        st.error("Aucun résultat disponible. Lancez notebooks/05_sentiment_classification.ipynb.")
         st.stop()
 
     # Une ligne par modèle : nom, taille du vocabulaire, accuracy, precision, recall, f1
@@ -525,32 +532,32 @@ elif page == "🏆 Model Performance":
     best = results.sort_values("f1", ascending=False).iloc[0]
 
     col1, col2, col3 = st.columns(3)
-    col1.metric("Best model (F1)", best["preprocessing_strategy"])
+    col1.metric("Meilleur modèle (F1)", best["preprocessing_strategy"])
     # ":.4f" = 4 chiffres après la virgule
-    col2.metric("Best F1-score", f"{best['f1']:.4f}")
+    col2.metric("Meilleur F1-score", f"{best['f1']:.4f}")
     # Écart entre le meilleur et le moins bon F1 : montre que les modèles sont proches
-    col3.metric("F1 spread between models", f"{results['f1'].max() - results['f1'].min():.4f}")
-    st.caption("Les écarts entre modèles sont petits : ils ne prouvent pas qu'une méthode est meilleure en général.")
+    col3.metric("Écart de F1 entre modèles", f"{results['f1'].max() - results['f1'].min():.4f}")
+    st.caption("Les écarts entre modèles sont faibles : ils ne prouvent pas qu'une méthode est meilleure en général (test de McNemar, p ≈ 0,61).")
 
-    st.subheader("Comparison table")
+    st.subheader("Tableau comparatif")
     # On n'affiche que les colonnes utiles ; hide_index=True cache les numéros de ligne
     st.dataframe(results[["preprocessing_strategy", "vocabulary_size", "accuracy", "precision", "recall", "f1"]],
                  width="stretch", hide_index=True)
 
-    st.subheader("Metrics by model")
+    st.subheader("Métriques par modèle")
     # set_index : le nom du modèle devient l'étiquette de chaque ligne
     chart_data = results.set_index("preprocessing_strategy")[["accuracy", "precision", "recall", "f1"]]
     # .T inverse lignes et colonnes : les métriques sur l'axe horizontal,
     # une couleur par modèle (4 couleurs pour 4 modèles).
-    st.bar_chart(chart_data.T, stack=False, color=["#2E6FBF", "#E69F00", "#009E73", "#8C5BB5"])
+    st.bar_chart(chart_data.T, stack=False, color=["#1d2a6b", "#5468c4", "#8f9bd6", "#9a9384"])
 
-    st.subheader("Confusion matrices")
+    st.subheader("Matrices de confusion")
     # metrics.json contient, pour chaque modèle, sa matrice de confusion.
     # json.loads transforme le texte JSON en dictionnaire Python.
     metrics_path = METRICS_DIR / "metrics.json"
     # Comme pour le CSV : si le fichier manque, message clair au lieu d'un plantage.
     if not metrics_path.exists():
-        st.warning("Matrices indisponibles : metrics.json manque. Exécutez le notebook 05.")
+        st.warning("Matrices de confusion indisponibles : metrics.json est absent. Lancez le notebook 05.")
         st.stop()
     metrics = json.loads(metrics_path.read_text())
     # 4 colonnes : une par modèle
@@ -567,7 +574,7 @@ elif page == "🏆 Model Performance":
         # Matrice 2 x 2 : [[vrais NEG, faux POS], [faux NEG, vrais POS]]
         matrix = metrics[model_name]["confusion_matrix"]
         # On lui donne des noms de lignes / colonnes lisibles
-        table = pd.DataFrame(matrix, index=["True NEG", "True POS"], columns=["Pred NEG", "Pred POS"])
+        table = pd.DataFrame(matrix, index=["Vrai NÉG", "Vrai POS"], columns=["Prédit NÉG", "Prédit POS"])
         column.markdown(f"**{display_name}**")
         column.dataframe(table, width="stretch")
 
@@ -576,12 +583,12 @@ elif page == "🏆 Model Performance":
 # PAGE 5 : DATASET EXPLORER
 # =============================================================
 # Parcourir le fichier Excel comme un tableur, avec des filtres.
-elif page == "🗂️ Dataset Explorer":
-    page_header("Dataset Explorer", "Browse the 7,000 processed reviews of imdb_nlp_analysis.xlsx.")
+elif page == "Explorateur de données":
+    page_header("Explorateur de données", "Parcourez les 7 000 avis traités du fichier imdb_nlp_analysis.xlsx.")
 
     # Pas d'Excel = rien à explorer
     if dataset is None:
-        st.error("Le fichier Excel n'existe pas encore. Exécutez notebooks/04_excel_data_analysis.ipynb.")
+        st.error("Le fichier Excel n'existe pas encore. Lancez notebooks/04_excel_data_analysis.ipynb.")
         st.stop()
 
     # Filtres
@@ -594,20 +601,26 @@ elif page == "🗂️ Dataset Explorer":
     # "&" = les DEUX conditions doivent être vraies (sentiment ET split).
     filtered = dataset[dataset["sentiment"].isin(chosen_sentiments) & dataset["split"].isin(chosen_splits)]
     # Nombre d'avis restants après filtrage
-    st.write(f"**{len(filtered):,} reviews**")
+    st.write(f"**{len(filtered):,} avis**")
 
     # Colonnes à afficher
     # Par défaut on montre une sélection lisible ; l'utilisateur peut en ajouter
     # d'autres parmi toutes les colonnes de l'Excel.
     default_columns = ["review_id", "split", "sentiment", "token_count", "sentence_count",
                        "adjective_count", "entity_labels", "review_text"]
-    shown_columns = st.multiselect("Columns", list(dataset.columns), default=default_columns)
-    st.dataframe(filtered[shown_columns], width="stretch", height=420, hide_index=True)
+    shown_columns = st.multiselect("Colonnes", list(dataset.columns), default=default_columns)
+    # On n'envoie au navigateur que les 500 premières lignes : envoyer les 7 000
+    # avis complets (~9 Mo) à chaque clic ralentirait beaucoup la page en ligne.
+    max_rows = 500
+    st.dataframe(filtered[shown_columns].head(max_rows), width="stretch", height=420, hide_index=True)
+    if len(filtered) > max_rows:
+        st.caption(f"Affichage des {max_rows} premières lignes sur {len(filtered):,} "
+                   "(téléchargez le fichier Excel ci-dessous pour tout voir).")
 
     # Caractéristiques linguistiques
-    st.subheader("Linguistic features")
+    st.subheader("Caractéristiques linguistiques")
     # L'utilisateur choisit UNE mesure à étudier
-    feature = st.selectbox("Feature", ["token_count", "sentence_count", "noun_count", "verb_count",
+    feature = st.selectbox("Caractéristique", ["token_count", "sentence_count", "noun_count", "verb_count",
                                        "adjective_count", "adverb_count", "char_count"])
     # .describe() donne d'un coup : nombre, moyenne, écart-type, min, quartiles, max,
     # séparément pour les avis POSITIVE et NEGATIVE (grâce à groupby).
@@ -617,6 +630,12 @@ elif page == "🗂️ Dataset Explorer":
     # read_bytes() lit le fichier brut (octets) ; "mime" indique au navigateur
     # qu'il s'agit d'un fichier Excel (.xlsx). On télécharge le fichier complet,
     # pas seulement les lignes filtrées.
-    st.download_button("⬇️ Download imdb_nlp_analysis.xlsx", data=EXCEL_PATH.read_bytes(),
-                       file_name="imdb_nlp_analysis.xlsx",
-                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    # data=EXCEL_PATH.read_bytes SANS parenthèses : on donne la fonction, pas son
+    # résultat. Le fichier (9,7 Mo) n'est donc lu qu'au moment du clic, et pas
+    # à chaque affichage de la page. on_click="ignore" : le clic ne relance pas
+    # tout le script.
+    if EXCEL_PATH.exists():
+        st.download_button("Télécharger imdb_nlp_analysis.xlsx", data=EXCEL_PATH.read_bytes,
+                           file_name="imdb_nlp_analysis.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                           on_click="ignore")

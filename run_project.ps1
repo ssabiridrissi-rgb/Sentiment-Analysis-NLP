@@ -16,9 +16,9 @@ $python = ".\.venv\Scripts\python.exe"
 # 2. Bibliothèques (pip ou uv selon ce qui est disponible)
 Write-Host "Installation des bibliothèques ..."
 if (Get-Command uv -ErrorAction SilentlyContinue) {
-    uv pip install --python $python -r requirements.txt
+    uv pip install --python $python -r requirements-dev.txt
 } else {
-    & $python -m pip install -r requirements.txt
+    & $python -m pip install -r requirements-dev.txt
 }
 
 # 3. Dataset IMDb (téléchargement + extraction des avis étiquetés uniquement)

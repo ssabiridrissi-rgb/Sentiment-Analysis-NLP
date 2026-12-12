@@ -1,11 +1,22 @@
-# Thème de l'application Streamlit
+# Thème de l'application Streamlit : "la copie corrigée"
+# Fond papier, encre bleu nuit, rouge et vert de correcteur.
 [theme]
-base = "dark"
-primaryColor = "#4C8DF6"
-backgroundColor = "#0E1117"
-secondaryBackgroundColor = "#1A1F2B"
-textColor = "#E6E9EF"
+base = "light"
+primaryColor = "#1d2a6b"              # encre : boutons, sélection, focus
+backgroundColor = "#fbfaf6"           # papier
+secondaryBackgroundColor = "#f2efe6"  # papier un peu plus foncé (champs, encadrés)
+textColor = "#1d2433"                 # texte principal
 font = "sans serif"
+borderColor = "#e7e3d8"               # filets fins
+baseRadius = "4px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#1d2a6b"           # barre latérale remplie d'encre
+secondaryBackgroundColor = "#26357f"
+textColor = "#f4f2ea"
+primaryColor = "#f4f2ea"
+borderColor = "#3a4890"
 
 [server]
 headless = true

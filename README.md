@@ -344,7 +344,7 @@ Sentiment-Analysis-NLP/
 ├── data/processed/imdb_nlp_analysis.xlsx    résultat Excel (feuilles train et test)
 ├── notebooks/                               les 5 notebooks du rendu (Q1 → Q27)
 ├── src/                                     code Python réutilisable, commenté pas à pas
-├── models/<expérience>/model.joblib         vectorizer + modèle sauvegardés ensemble (non versionnés)
+├── models/<expérience>/model.joblib         vectorizer + modèle sauvegardés ensemble
 ├── app/streamlit_app.py                     application graphique
 ├── tests/                                   tests pytest
 ├── reports/  outputs/                       figures, captures, rapport final, métriques, prédictions
@@ -377,7 +377,7 @@ python -m pytest tests -v
 
 - Les ressources NLTK se téléchargent automatiquement au premier import si elles manquent.
 - Le notebook 04 analyse 7 000 avis avec spaCy : compter **environ 20 minutes**. Le premier affichage de l'application lit l'Excel (~1 min), ensuite il est en cache.
-- Les modèles `.joblib` ne sont pas versionnés : ils sont recréés par le notebook 05.
+- Les 4 modèles `.joblib` (~20 Mo) sont inclus pour que l'application fonctionne directement, aussi en ligne ; le notebook 05 les recrée.
 
 <details>
 <summary>🪟 Windows 11 : « Une stratégie de contrôle d'application a bloqué ce fichier »</summary>

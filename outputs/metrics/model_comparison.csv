@@ -1,0 +1,5 @@
+experiment,preprocessing_strategy,text_column,vectorizer_settings,vocabulary_size,accuracy,precision,recall,f1
+original,Original Text,review_text,"lowercase=True, min_df=2, max_df=0.95, ngram_range=(1,2)",123816,0.8335,0.8685,0.786,0.8252
+spacy_lemma,spaCy Lemmatization,spacy_lemmas,"lowercase=True, min_df=2, max_df=0.95, ngram_range=(1,2)",110794,0.8305,0.862,0.787,0.8228
+nltk_stemming,NLTK Stemming,nltk_stems,"lowercase=True, min_df=2, max_df=0.95, ngram_range=(1,2)",111198,0.8265,0.8592,0.781,0.8182
+stopword_filtered,Stopword Filtering,stopword_filtered_text,"lowercase=True, min_df=2, max_df=0.95, ngram_range=(1,2)",65350,0.8165,0.8474,0.772,0.808

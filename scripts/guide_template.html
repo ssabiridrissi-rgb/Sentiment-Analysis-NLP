@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide du projet : From Movie Reviews to Sentiment Insights</title>
+<style>
+  @page { size: A4; margin: 15mm 17mm 14mm; }
+  @page cover { margin: 0; }
+  :root {
+    --ink: #1d2433; --muted: #5b6475; --line: #e3e7ef; --paper: #ffffff;
+    --a: #2f6fed; --b: #0b7f5f; --c: #c2410c; --d: #7c3aed; --e: #d42f35; --app: #0e7a8a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', 'Inter', Arial, sans-serif; color: var(--ink);
+         font-size: 10.6pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: auto; }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 21pt; margin-bottom: 4px; }
+  h3 { font-size: 13pt; margin-top: 18px; }
+  p { margin: 0 0 9px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code { font-family: 'Cascadia Code', Consolas, monospace; font-size: 9.2pt; background: #f1f3f8;
+         padding: 1px 5px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.8pt; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f6f7fb; font-weight: 600; }
+  img.code { max-width: 100%; max-height: 232mm; width: auto; display: block; margin: 8px 0 4px; break-inside: avoid; }
+  img.fig { width: 100%; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; break-inside: avoid; }
+  .caption { font-size: 9pt; color: var(--muted); margin-bottom: 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Bandeau de partie */
+  .tag { display: inline-block; color: #fff; font-weight: 700; font-size: 9pt; letter-spacing: .08em;
+         text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .lead { font-size: 11.6pt; color: var(--muted); margin-bottom: 14px; }
+  .rule { height: 5px; border-radius: 3px; margin: 6px 0 16px; width: 70px; }
+
+  /* Encadrés */
+  .box { border-radius: 10px; padding: 11px 14px; margin: 10px 0 12px; break-inside: avoid; }
+  .box b.t { display: block; margin-bottom: 4px; }
+  .retenir { background: #eef4ff; border: 1.5px solid var(--a); }
+  .analogie { background: #fff7e8; border: 1.5px solid var(--c); }
+  .attention { background: #fff0f0; border: 1.5px solid var(--e); }
+  .chiffres { background: #ecfaf4; border: 1.5px solid var(--b); }
+  .lire { background: #f5f0ff; border: 1.5px solid var(--d); }
+
+  /* Schéma du pipeline */
+  .flow { display: flex; align-items: stretch; gap: 6px; margin: 14px 0; }
+  .step { flex: 1; border-radius: 10px; padding: 10px 8px; color: #fff; text-align: center; font-size: 9pt; }
+  .step b { display: block; font-size: 10.5pt; margin-bottom: 2px; }
+  .arrow { align-self: center; color: #9aa3b5; font-size: 16pt; }
+
+  /* Couverture */
+  .cover { page: cover; width: 210mm; height: 297mm; padding: 18mm; background: radial-gradient(circle at 15% 15%, #3b2fd1 0%, #1b1a3d 55%, #0f1226 100%); color: #fff;
+           display: flex; flex-direction: column; justify-content: space-between; }
+  .cover h1 { font-size: 34pt; font-weight: 800; letter-spacing: -.01em; margin-top: 40mm; }
+  .cover .sub { font-size: 14pt; color: #c8cdf5; max-width: 150mm; }
+  .chips span { display: inline-block; border: 1px solid rgba(255,255,255,.35); border-radius: 999px;
+                padding: 5px 12px; margin: 0 6px 8px 0; font-size: 10pt; }
+  .cover .meta { color: #a9afd9; font-size: 10pt; }
+
+  .toc li { font-size: 11.5pt; margin-bottom: 7px; }
+  .toc .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .footer { position: absolute; bottom: 8mm; left: 18mm; right: 18mm; font-size: 8pt; color: #5b6475;
+            display: flex; justify-content: space-between; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .kpi div { background: #f6f7fb; border-radius: 10px; padding: 10px; text-align: center; }
+  .kpi b { display: block; font-size: 16pt; }
+  .kpi span { font-size: 8.5pt; color: var(--muted); }
+  .q { margin-bottom: 9px; break-inside: avoid; }
+  .q b { color: var(--d); }
+  .tree { font-family: 'Cascadia Code', Consolas, monospace; font-size: 9pt; background: #1f2330; color: #d6dbe7;
+          border-radius: 10px; padding: 12px 16px; white-space: pre; line-height: 1.5; }
+  .tree .k { color: #7cc4ff; } .tree .m { color: #8a93a8; }
+</style>
+</head>
+<body>
+
+<!-- ============ COUVERTURE ============ -->
+<section class="page cover">
+  <div>
+    <div class="chips"><span>spaCy</span><span>NLTK</span><span>Excel</span><span>Naive Bayes</span><span>Streamlit</span></div>
+    <h1>From Movie Reviews<br>to Sentiment Insights</h1>
+    <p class="sub">Le guide complet du projet : la problématique, chaque étape expliquée simplement,
+    des captures du code commenté, les résultats et tout ce qu'il faut savoir pour le présenter.</p>
+  </div>
+  <div class="meta">TP de NLP appliqué · Dataset IMDb (Stanford) · Décembre 2026</div>
+</section>
+
+<!-- ============ SOMMAIRE ============ -->
+<section class="page">
+  <h2>Sommaire</h2>
+  <div class="rule" style="background:var(--a)"></div>
+  <ol class="toc">
+    <li>La problématique et l'idée générale</li>
+    <li>Le dataset et l'organisation du projet</li>
+    <li>Les réglages communs (<code>config.py</code>)</li>
+    <li><span class="dot" style="background:var(--a)"></span>Partie A : explorer les données (Q1 à Q3)</li>
+    <li><span class="dot" style="background:var(--b)"></span>Partie B : analyser la langue avec spaCy (Q4 à Q11)</li>
+    <li><span class="dot" style="background:var(--c)"></span>Partie C : refaire l'analyse avec NLTK (Q12 à Q17)</li>
+    <li><span class="dot" style="background:var(--d)"></span>Partie D : ranger tout dans Excel (Q18 à Q21)</li>
+    <li><span class="dot" style="background:var(--e)"></span>Partie E : prédire le sentiment (Q22 à Q27)</li>
+    <li><span class="dot" style="background:var(--app)"></span>L'application Streamlit</li>
+    <li>Les tests automatiques</li>
+    <li>Résultats et interprétation</li>
+    <li>Lexique</li>
+    <li>Les questions probables du professeur</li>
+    <li>Lancer le projet</li>
+  </ol>
+  <div class="box lire"><b class="t">Comment lire ce guide</b>
+  Chaque partie suit le même plan : <b>ce qu'on fait</b>, <b>pourquoi</b>, <b>le code</b> (capture du vrai fichier,
+  avec ses commentaires) et <b>les chiffres obtenus</b>. Les encadrés colorés résument l'essentiel :
+  <span style="color:var(--a)">■</span> à retenir, <span style="color:var(--c)">■</span> analogie,
+  <span style="color:var(--b)">■</span> chiffres, <span style="color:var(--e)">■</span> attention.</div>
+</section>
+
+<!-- ============ 1. PROBLÉMATIQUE ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">1 · Problématique</span>
+  <h2>Le problème à résoudre</h2>
+  <p class="lead">Une plateforme de films reçoit des milliers d'avis écrits. Personne n'a le temps de tous les lire.
+  On veut qu'un programme dise tout seul si un avis est <b>POSITIF</b> ou <b>NÉGATIF</b>.</p>
+
+  <h3>Les trois objectifs du TP</h3>
+  <ol>
+    <li><b>Comprendre la langue des avis</b> : découper le texte, trouver la grammaire, les formes de base des mots,
+    les noms propres. On le fait avec deux bibliothèques, <b>spaCy</b> et <b>NLTK</b>, et on les compare.</li>
+    <li><b>Ranger les résultats</b> dans un fichier <b>Excel</b>, une ligne par avis, pour pouvoir les analyser.</li>
+    <li><b>Prédire le sentiment</b> avec un modèle d'apprentissage automatique (<b>Naive Bayes</b>), en testant
+    4 façons de préparer le texte, puis présenter le tout dans une <b>application</b>.</li>
+  </ol>
+
+  <h3>L'idée générale : une usine en 5 postes</h3>
+  <div class="flow">
+    <div class="step" style="background:var(--a)"><b>A · Explorer</b>Charger 7 000 avis et vérifier leur qualité</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:var(--b)"><b>B · spaCy</b>Tokens, phrases, grammaire, lemmes, entités</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:var(--c)"><b>C · NLTK</b>Même travail + racines (stems), comparaison</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:var(--d)"><b>D · Excel</b>Une ligne par avis, 19 colonnes</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:var(--e)"><b>E · Modèle</b>4 modèles Naive Bayes comparés</div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:#eef1f7;color:var(--ink)"><b>Entrée</b>« The acting was not good and the story was boring. I would never watch it again. »</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:#eef1f7;color:var(--ink)"><b>Préparation</b>mots en minuscules, négations gardées</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:#eef1f7;color:var(--ink)"><b>Comptage</b>combien de fois chaque mot / paire de mots</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:var(--app)"><b>Sortie</b>NEGATIVE (P(pos) ≈ 0,002)</div>
+  </div>
+
+  <div class="box analogie"><b class="t">Analogie</b>
+  Un correcteur qui n'a jamais vu de film mais qui a lu 5 000 avis déjà notés. Il a remarqué que
+  « masterpiece », « loved » ou « well done » apparaissent surtout dans les avis positifs, et
+  « waste », « boring » ou « not good » dans les négatifs. Face à un nouvel avis, il additionne ces indices.
+  C'est exactement ce que fait Naive Bayes.</div>
+
+  <div class="box retenir"><b class="t">À retenir</b>
+  Le projet n'est pas seulement « faire un modèle ». C'est une chaîne complète :
+  <b>données → analyse linguistique → tableau Excel → modèle → application</b>, avec des contrôles à chaque étape.</div>
+</section>
+
+<!-- ============ 2. DATASET & ARCHITECTURE ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">2 · Données et organisation</span>
+  <h2>Le dataset et l'organisation du projet</h2>
+  <p class="lead">On utilise de vrais avis IMDb, rangés par Stanford dans des dossiers « positif » et « négatif ».</p>
+
+  <h3>Le dataset IMDb (aclImdb)</h3>
+  <ul>
+    <li>Source officielle : <code>ai.stanford.edu/~amaas/data/sentiment/</code> (archive de 84 Mo).</li>
+    <li>4 dossiers utilisés : <code>train/pos</code>, <code>train/neg</code>, <code>test/pos</code>, <code>test/neg</code>,
+    avec 12 500 fichiers texte chacun (un fichier = un avis).</li>
+    <li>On n'en prend qu'une partie, tirée au hasard mais toujours de la même façon (graine 42) :</li>
+  </ul>
+  <div class="kpi">
+    <div><b style="color:var(--a)">5 000</b><span>avis d'entraînement<br>2 500 pos + 2 500 neg</span></div>
+    <div><b style="color:var(--e)">2 000</b><span>avis de test<br>1 000 pos + 1 000 neg</span></div>
+    <div><b style="color:var(--b)">0 / 1</b><span>label<br>neg = 0, pos = 1</span></div>
+    <div><b style="color:var(--d)">42</b><span>graine aléatoire<br>tirage reproductible</span></div>
+  </div>
+  <div class="box analogie"><b class="t">Pourquoi deux groupes (train et test) ?</b>
+  C'est comme réviser avec des exercices corrigés (le <b>train</b>), puis passer un examen avec des sujets jamais vus
+  (le <b>test</b>). Si on révisait avec les sujets de l'examen, la note ne voudrait rien dire.</div>
+
+  <h3>L'organisation des dossiers</h3>
+<div class="tree"><span class="k">Sentiment-Analysis-NLP/</span>
+├── <span class="k">data/</span>
+│   ├── raw/aclImdb/           <span class="m"># les avis IMDb téléchargés (non versionnés)</span>
+│   └── processed/imdb_nlp_analysis.xlsx   <span class="m"># le résultat Excel (Partie D)</span>
+├── <span class="k">notebooks/</span>                 <span class="m"># 01 → 05 : une partie du TP par notebook</span>
+├── <span class="k">src/</span>                       <span class="m"># le code réutilisable (appelé par les notebooks et l'appli)</span>
+│   ├── config.py              <span class="m"># tous les réglages</span>
+│   ├── data_loader.py         <span class="m"># A : lire les avis</span>
+│   ├── data_validation.py     <span class="m"># A, D : contrôles qualité</span>
+│   ├── preprocessing.py       <span class="m"># nettoyage &lt;br /&gt;, négations</span>
+│   ├── spacy_processor.py     <span class="m"># B : spaCy</span>
+│   ├── nltk_processor.py      <span class="m"># C : NLTK</span>
+│   ├── feature_engineering.py <span class="m"># D : colonnes Excel + texte des 4 modèles</span>
+│   ├── model_training.py      <span class="m"># E : entraîner / sauver / prédire</span>
+│   ├── model_evaluation.py    <span class="m"># E : métriques</span>
+│   └── visualization.py       <span class="m"># graphiques</span>
+├── <span class="k">models/</span>                    <span class="m"># les 4 modèles entraînés (.joblib)</span>
+├── <span class="k">app/streamlit_app.py</span>       <span class="m"># l'application web</span>
+├── <span class="k">tests/</span>                     <span class="m"># tests automatiques (pytest)</span>
+└── <span class="k">reports/</span>  <span class="k">outputs/</span>          <span class="m"># figures, rapport final, métriques, prédictions</span></div>
+
+  <div class="box retenir"><b class="t">Le principe d'organisation</b>
+  Les <b>notebooks</b> racontent et montrent les résultats ; le vrai travail est dans <b>src/</b>.
+  Ainsi, l'application et les tests réutilisent exactement les mêmes fonctions que les notebooks.</div>
+</section>
+
+<!-- ============ 3. CONFIG ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">3 · Réglages</span>
+  <h2>Les réglages communs : <code>config.py</code></h2>
+  <p class="lead">Tous les choix importants sont écrits à un seul endroit. Si on veut changer une valeur,
+  on la change ici et tout le projet suit.</p>
+  {{code:config}}
+  <div class="caption">src/config.py : graine, tailles d'échantillon, négations, réglages du vectorizer et les 4 expériences.</div>
+  <table>
+    <tr><th>Réglage</th><th>Ce qu'il veut dire</th></tr>
+    <tr><td><code>RANDOM_SEED = 42</code></td><td>Le hasard est « figé » : on tire toujours les mêmes avis, donc les résultats sont reproductibles.</td></tr>
+    <tr><td><code>NEGATIONS</code></td><td>Les mots à ne jamais supprimer : sans eux, « not good » deviendrait « good ».</td></tr>
+    <tr><td><code>min_df = 2</code></td><td>Un mot vu dans un seul avis est ignoré (souvent une faute de frappe ou un nom rare).</td></tr>
+    <tr><td><code>max_df = 0.95</code></td><td>Un mot présent dans plus de 95 % des avis est ignoré (il ne distingue rien).</td></tr>
+    <tr><td><code>ngram_range = (1, 2)</code></td><td>On compte les mots seuls <b>et</b> les paires de mots (« not good », « well done »).</td></tr>
+    <tr><td><code>EXPERIMENTS</code></td><td>Les 4 façons de préparer le texte, avec la colonne Excel utilisée pour chacune.</td></tr>
+  </table>
+</section>
+
+<!-- ============ A ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--a)">Partie A · Q1 à Q3</span>
+  <h2>Explorer les données</h2>
+  <div class="rule" style="background:var(--a)"></div>
+  <p class="lead">Avant de faire quoi que ce soit, on charge les avis, on regarde à quoi ils ressemblent
+  et on vérifie qu'il n'y a pas de problème. Notebook : <code>01_data_exploration.ipynb</code>.</p>
+
+  <h3>Q1 · Lire les avis</h3>
+  <p>La fonction <code>load_reviews</code> lit un dossier (par exemple <code>train/pos</code>), tire au hasard le nombre
+  d'avis demandé et fabrique un tableau avec une ligne par avis. Le nom du dossier donne le label.</p>
+  {{code:load_reviews}}
+  <div class="caption">src/data_loader.py · <code>load_reviews</code> : on trie les fichiers avant le tirage, sinon l'ordre
+  pourrait changer d'un ordinateur à l'autre et le tirage ne serait plus reproductible.</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--a)">Partie A · Q1 à Q3</span>
+  <p><code>load_data</code> appelle <code>load_reviews</code> quatre fois et colle les morceaux :
+  un tableau <b>train</b> et un tableau <b>test</b>, qui restent séparés du début à la fin.</p>
+  {{code:load_data}}
+  <h3>Q3 · Vérifier la qualité</h3>
+  <p>On compte les avis vides, les doublons et les labels manquants. On <b>compte</b> mais on ne supprime rien :
+  la décision vient après, en connaissance de cause.</p>
+  {{code:check_quality}}
+  <div class="box chiffres"><b class="t">Chiffres obtenus</b>
+  <ul>
+    <li>0 avis vide, 0 label manquant.</li>
+    <li>Longueur moyenne (train) : 1 333 caractères / 236 mots pour les négatifs, 1 375 / 242 pour les positifs.</li>
+    <li>1 doublon dans le train, 2 dans le test, et 5 avis du test identiques à un avis du train.</li>
+  </ul></div>
+  <div class="box attention"><b class="t">Décision : on garde les doublons</b>
+  Ils viennent du dataset officiel et représentent environ 0,25 % du test : leur effet est négligeable.
+  Les balises <code>&lt;br /&gt;</code> restent aussi dans <code>review_text</code> ; on les nettoie seulement dans une copie.</div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--b)">Partie B · Q4 à Q11</span>
+  <h2>Analyser la langue avec spaCy</h2>
+  <div class="rule" style="background:var(--b)"></div>
+  <p class="lead">spaCy « démonte » chaque phrase et dit ce qu'est chaque morceau. Modèle utilisé :
+  <code>en_core_web_sm</code> (anglais). Notebook : <code>02_spacy_pipeline.ipynb</code>.</p>
+
+  <table>
+    <tr><th>Notion</th><th>Exemple dans le projet</th><th>Question</th></tr>
+    <tr><td><b>Token</b> (morceau de texte)</td><td><code>didn't</code> → <code>did</code> + <code>n't</code> ; la ponctuation est un token</td><td>Q4</td></tr>
+    <tr><td><b>Phrase</b></td><td>l'avis <code>train_neg_02122</code> est coupé en 8 phrases (opinion mitigée)</td><td>Q5</td></tr>
+    <tr><td><b>POS</b> (catégorie grammaticale)</td><td><code>bad</code> → ADJ, <code>movie</code> → NOUN, <code>is</code> → AUX</td><td>Q6</td></tr>
+    <tr><td><b>Lemme</b> (forme du dictionnaire)</td><td><code>were</code> → <code>be</code>, <code>movies</code> → <code>movie</code>, <code>worst</code> → <code>bad</code></td><td>Q7</td></tr>
+    <tr><td><b>Entité nommée</b></td><td>PERSON, ORG, DATE… (erreur vue : « Stupid » classé ORG)</td><td>Q8</td></tr>
+    <tr><td><b>Stopword</b> (mot outil)</td><td><code>the</code>, <code>is</code>… mais aussi <code>not</code>, <code>never</code> dans la liste !</td><td>Q9</td></tr>
+  </table>
+
+  <h3>Q11 · Une fonction qui analyse un avis</h3>
+  <p>On donne un texte, elle renvoie un dictionnaire avec tout ce que spaCy a trouvé.</p>
+  {{code:analyze_review}}
+  <div class="box analogie"><b class="t">Analogie</b>
+  spaCy, c'est un professeur de grammaire qui souligne chaque mot d'une couleur selon son rôle (nom, verbe,
+  adjectif), écrit au-dessus sa forme de dictionnaire, et surligne au fluo les noms de personnes et de lieux.</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--b)">Partie B · Q4 à Q11</span>
+  <h3>Nettoyer une copie du texte</h3>
+  <p>Les avis IMDb contiennent des balises HTML <code>&lt;br /&gt;</code>. On les remplace par un espace dans une
+  <b>copie</b> envoyée à spaCy et NLTK. Le texte original n'est jamais modifié.</p>
+  {{code:clean_text}}
+  <h3>Lemmes et stopwords, en protégeant les négations</h3>
+  <p>Le piège : <code>not</code>, <code>no</code>, <code>never</code> et <code>n't</code> sont dans la liste des stopwords de spaCy.
+  Si on les supprimait, « this movie is not good » deviendrait « movie good ». On les protège donc partout.</p>
+  {{code:spacy_lemmas}}
+  {{code:remove_stopwords}}
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--b)">Partie B · Q4 à Q11</span>
+  <h3>Pourquoi <code>n't</code> devient <code>not</code></h3>
+  <p>Le <code>CountVectorizer</code> de la partie E ignore les morceaux de moins de 2 lettres. <code>n't</code> serait donc
+  perdu. En le réécrivant <code>not</code>, la négation est conservée.</p>
+  {{code:fix_negation}}
+  <h3>Analyser 7 000 avis vite : <code>nlp.pipe</code></h3>
+  {{code:process_many}}
+  <p><code>nlp.pipe</code> traite les avis par paquets (ici 64 à la fois) au lieu d'un par un : c'est beaucoup plus rapide.</p>
+  <h3>Q10 · displaCy : voir l'analyse</h3>
+  <img class="fig" src="{{img:reports/screenshots/displacy_dependency.png}}">
+  <div class="caption">Arbre de dépendances : dans « This is a simple tale but it feels very manipulative », <code>but</code> relie les deux parties
+  et <code>manipulative</code> complète <code>feels</code>.</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--b)">Partie B · Q4 à Q11</span>
+  <img class="fig" src="{{img:reports/screenshots/displacy_entities.png}}">
+  <div class="caption">Les entités nommées repérées par spaCy, colorées par type.</div>
+  <div class="box chiffres"><b class="t">Chiffres obtenus (Q11, sur 100 avis)</b>
+  <ul>
+    <li>En moyenne 304,5 tokens, 13,8 phrases et 14,5 entités par avis.</li>
+    <li>1 avis sur 100 n'a aucune entité.</li>
+    <li>Les stopwords représentent 48 % des tokens : presque un mot sur deux est un mot outil.</li>
+  </ul></div>
+  <div class="box attention"><b class="t">Limites observées</b>
+  <ul>
+    <li>Sans point, spaCy ne sait pas toujours où couper une phrase.</li>
+    <li>Le petit modèle se trompe parfois d'entité (« Burgess Meredith » classé ORG puis LOC).</li>
+    <li>Sur 6 avis, les adjectifs les plus fréquents n'apparaissent que 2 fois : trop peu pour conclure.</li>
+  </ul></div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--c)">Partie C · Q12 à Q17</span>
+  <h2>Refaire l'analyse avec NLTK</h2>
+  <div class="rule" style="background:var(--c)"></div>
+  <p class="lead">On refait le même travail sur les <b>mêmes 6 avis</b> avec NLTK, pour comparer les deux bibliothèques.
+  Notebook : <code>03_nltk_pipeline.ipynb</code>.</p>
+
+  <h3>Stemming : couper la fin des mots</h3>
+  <p>NLTK propose le <b>stemming</b> (Porter), que spaCy n'a pas : on coupe la fin du mot avec une règle fixe.
+  Le résultat n'est pas toujours un vrai mot : <code>movies</code> → <code>movi</code>, <code>really</code> → <code>realli</code>.</p>
+  {{code:get_stems}}
+  <div class="box analogie"><b class="t">Lemme ou stem ?</b>
+  Le <b>lemme</b>, c'est chercher le mot dans le dictionnaire (<code>saw</code> → <code>see</code>).
+  Le <b>stem</b>, c'est un coup de ciseaux à la même longueur, même si ce qui reste n'est pas un mot (<code>movies</code> → <code>movi</code>).</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--c)">Partie C · Q12 à Q17</span>
+  <h3>Lemmatisation WordNet : il faut lui dire la catégorie du mot</h3>
+  <p>Le lemmatiseur de NLTK suppose par défaut que chaque mot est un nom. Sans aide, <code>was</code> → <code>wa</code>.
+  On lui donne donc la catégorie trouvée par <code>pos_tag</code>, convertie au format WordNet.</p>
+  {{code:to_wordnet_pos}}
+  {{code:nltk_lemmas}}
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--c)">Partie C · Q12 à Q17</span>
+  <h3>spaCy contre NLTK : ce qu'on a observé</h3>
+  <table>
+    <tr><th>Sujet</th><th>spaCy</th><th>NLTK</th></tr>
+    <tr><td>Tokens (6 avis)</td><td>99, 122, 120, 102, 129, 106</td><td>95, 120, 116, 102, 129, 105</td></tr>
+    <tr><td>Mots composés</td><td>coupe <code>sci</code> <code>-</code> <code>fi</code></td><td>garde <code>sci-fi</code> entier</td></tr>
+    <tr><td>Phrases (avis sans ponctuation)</td><td>5 phrases (s'appuie sur la syntaxe)</td><td>1 seule phrase</td></tr>
+    <tr><td>Grammaire</td><td>2 niveaux : <code>pos_</code> (AUX, VERB) et <code>tag_</code> (Penn)</td><td>étiquettes Penn seulement</td></tr>
+    <tr><td>Accord des étiquettes</td><td colspan="2">341 / 362 = <b>94 %</b></td></tr>
+    <tr><td>Lemmes</td><td>référence</td><td>accord 85 % sans POS, <b>95 % avec POS</b></td></tr>
+    <tr><td>Stopwords</td><td>326 mots</td><td>198 mots (123 en commun)</td></tr>
+    <tr><td>Stemming</td><td>non</td><td>oui (Porter)</td></tr>
+  </table>
+  <div class="box retenir"><b class="t">Conclusion de la partie C</b>
+  spaCy est plus complet et plus « intelligent » (il utilise la syntaxe) : on l'utilise pour l'analyse linguistique.
+  NLTK sert pour le stemming (expérience 3) et comme point de comparaison.</div>
+</section>
+
+<!-- ============ D ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--d)">Partie D · Q18 à Q21</span>
+  <h2>Ranger tout dans Excel</h2>
+  <div class="rule" style="background:var(--d)"></div>
+  <p class="lead">On applique spaCy et NLTK aux 7 000 avis et on range les résultats dans
+  <code>data/processed/imdb_nlp_analysis.xlsx</code> : une ligne par avis, deux feuilles (train et test).
+  Notebook : <code>04_excel_data_analysis.ipynb</code> (environ 22 minutes de calcul).</p>
+  <h3>Q18 · Construire les colonnes</h3>
+  {{code:build_dataset}}
+  {{code:spacy_columns}}
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--d)">Partie D · Q18 à Q21</span>
+  <h3>Q19 et Q20 · Vérifier, exporter, recharger</h3>
+  <p>Avant d'écrire le fichier, on vérifie les colonnes, l'unicité des identifiants et les labels.
+  Un seul avis posait problème : il commence par 4 caractères invisibles (<code>\x08</code>) qu'Excel refuse.
+  On les retire uniquement dans le fichier Excel.</p>
+  {{code:excel_chars}}
+  <div class="box chiffres"><b class="t">Chiffres obtenus</b>
+  <ul>
+    <li>7 000 lignes, 19 colonnes (les 18 demandées + <code>stopword_filtered_text</code>), 9,7 Mo.</li>
+    <li>0 valeur manquante, 7 000 identifiants uniques, texte original identique après rechargement.</li>
+    <li>89 avis du train n'ont aucune entité nommée.</li>
+  </ul></div>
+  <h3>Q21 · Analyser le tableau</h3>
+  <table>
+    <tr><th>Sentiment (train)</th><th>Tokens (moy.)</th><th>Phrases (moy.)</th><th>Adjectifs (moy.)</th></tr>
+    <tr><td>NEGATIVE</td><td>274,9</td><td>13,4</td><td>20,6</td></tr>
+    <tr><td>POSITIVE</td><td>279,9</td><td>12,7</td><td>21,3</td></tr>
+  </table>
+  <div class="box retenir"><b class="t">Conclusion</b>
+  Les avis positifs et négatifs ont presque la même longueur et le même nombre d'adjectifs :
+  ce ne sont pas ces chiffres qui permettent de deviner le sentiment, ce sont <b>les mots eux-mêmes</b>.
+  Et même un écart net ne serait qu'une corrélation, pas une cause.</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--d)">Partie D · Q18 à Q21</span>
+  <div class="two">
+    <div><img class="fig" src="{{img:reports/figures/mean_features_by_sentiment.png}}"><div class="caption">Moyennes par sentiment.</div></div>
+    <div><img class="fig" src="{{img:reports/figures/token_count_boxplot.png}}"><div class="caption">Distribution du nombre de tokens.</div></div>
+  </div>
+  <img class="fig" src="{{img:reports/figures/adjective_ratio_hist.png}}">
+  <div class="caption">Part des adjectifs dans chaque avis : les deux distributions se superposent presque.</div>
+</section>
+
+<!-- ============ E ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--e)">Partie E · Q22 à Q27</span>
+  <h2>Prédire le sentiment</h2>
+  <div class="rule" style="background:var(--e)"></div>
+  <p class="lead">On entraîne 4 modèles identiques, mais chacun reçoit le texte préparé d'une façon différente.
+  Notebook : <code>05_sentiment_classification.ipynb</code>.</p>
+
+  <div class="flow">
+    <div class="step" style="background:#fdecec;color:var(--ink)"><b>1 · Texte</b>« not good at all »</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:#fdecec;color:var(--ink)"><b>2 · CountVectorizer</b>not:1 · good:1 · not good:1 …</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:#fdecec;color:var(--ink)"><b>3 · Naive Bayes</b>additionne les indices de chaque mot</div>
+    <div class="arrow">➜</div>
+    <div class="step" style="background:var(--e)"><b>4 · Décision</b>NEGATIVE</div>
+  </div>
+
+  <table>
+    <tr><th>Expérience</th><th>Texte donné au modèle</th><th>Exemple</th></tr>
+    <tr><td>Original Text</td><td>l'avis brut</td><td>The movies were not good</td></tr>
+    <tr><td>spaCy Lemmatization</td><td>les lemmes spaCy</td><td>the movie be not good</td></tr>
+    <tr><td>NLTK Stemming</td><td>les racines Porter</td><td>the movi were not good</td></tr>
+    <tr><td>Stopword Filtering</td><td>sans les mots outils (négations gardées)</td><td>movies not good</td></tr>
+  </table>
+
+  <h3>Q22 · Entraîner : le point le plus important du projet</h3>
+  {{code:train_model}}
+  <div class="box attention"><b class="t">Pas de fuite de données</b>
+  Le vectorizer apprend son vocabulaire (<code>fit</code>) <b>uniquement sur le train</b>. Le test passe seulement
+  par <code>transform()</code>. Sinon, des informations de l'examen auraient servi pendant les révisions.</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--e)">Partie E · Q22 à Q27</span>
+  <h3>Q23 à Q25 · Mesurer la qualité</h3>
+  {{code:evaluate}}
+  <table>
+    <tr><th>Mesure</th><th>Question à laquelle elle répond</th><th>Analogie</th></tr>
+    <tr><td><b>Accuracy</b></td><td>Quelle part des avis est bien classée ?</td><td>la note sur 20</td></tr>
+    <tr><td><b>Précision</b></td><td>Quand le modèle dit POSITIVE, a-t-il raison ?</td><td>quand l'alarme sonne, y a-t-il vraiment le feu ?</td></tr>
+    <tr><td><b>Rappel</b></td><td>Parmi les vrais positifs, combien sont retrouvés ?</td><td>parmi tous les incendies, combien sont détectés ?</td></tr>
+    <tr><td><b>F1</b></td><td>Une note qui combine précision et rappel</td><td>pénalise si l'une des deux est mauvaise</td></tr>
+  </table>
+  <h3>Les résultats sur les 2 000 avis de test</h3>
+  <table>
+    <tr><th>Prétraitement</th><th>Vocabulaire</th><th>Accuracy</th><th>Précision</th><th>Rappel</th><th>F1</th></tr>
+    <tr style="background:#ecfaf4"><td><b>Original Text</b></td><td>123 816</td><td><b>0,8335</b></td><td><b>0,8685</b></td><td>0,786</td><td><b>0,8252</b></td></tr>
+    <tr><td>spaCy Lemmatization</td><td>110 794</td><td>0,8305</td><td>0,8620</td><td><b>0,787</b></td><td>0,8228</td></tr>
+    <tr><td>NLTK Stemming</td><td>111 198</td><td>0,8265</td><td>0,8592</td><td>0,781</td><td>0,8182</td></tr>
+    <tr><td>Stopword Filtering</td><td>65 350</td><td>0,8165</td><td>0,8474</td><td>0,772</td><td>0,8080</td></tr>
+  </table>
+  <img class="fig" src="{{img:reports/figures/model_comparison.png}}">
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--e)">Partie E · Q22 à Q27</span>
+  <h3>La matrice de confusion</h3>
+  <img class="fig" src="{{img:reports/figures/confusion_matrices.png}}">
+  <div class="caption">Pour le meilleur modèle : 881 vrais négatifs, 786 vrais positifs, 119 faux positifs et 214 faux négatifs.
+  Le modèle rate surtout des avis positifs (il les croit négatifs).</div>
+  <h3>Q26 · L'écart est-il réel ? Le test de McNemar</h3>
+  <p>On regarde seulement les avis où <b>un seul</b> des deux meilleurs modèles a raison : 50 pour le texte original,
+  44 pour les lemmes spaCy. Si les deux modèles se valaient, on s'attendrait à un partage proche de 50/50.</p>
+  {{code:mcnemar}}
+  <div class="box retenir"><b class="t">Résultat : p = 0,606</b>
+  50 contre 44, c'est compatible avec le hasard (comme un pile ou face). On ne peut <b>pas</b> dire que le texte
+  original est vraiment meilleur que les lemmes : les deux sont à égalité statistique.</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--e)">Partie E · Q22 à Q27</span>
+  <h3>Q27 · Prédire un nouvel avis</h3>
+  <p>Pour qu'une prédiction soit juste, le nouvel avis doit être préparé <b>exactement</b> comme à l'entraînement.
+  C'est le rôle de <code>prepare_text</code>. Le vectorizer et le modèle sont sauvegardés <b>ensemble</b> dans un seul
+  fichier <code>.joblib</code>, pour ne jamais les mélanger.</p>
+  {{code:prepare_text}}
+  {{code:predict_review}}
+  <div class="box attention"><b class="t">Probabilités extrêmes</b>
+  Naive Bayes donne souvent des probabilités très proches de 0 ou de 1. Il suppose les mots indépendants et
+  additionne des centaines d'indices : il devient trop sûr de lui. Il faut lire ces probabilités comme un score.</div>
+</section>
+
+<!-- ============ APP ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--app)">Application</span>
+  <h2>L'application Streamlit</h2>
+  <div class="rule" style="background:var(--app)"></div>
+  <p class="lead">Streamlit transforme un script Python en site web. À chaque clic, le script est relancé de haut en bas ;
+  le cache évite de relire l'Excel et de recharger spaCy à chaque fois.</p>
+  <table>
+    <tr><th>Page</th><th>À quoi elle sert</th></tr>
+    <tr><td>📊 Dashboard</td><td>Vue d'ensemble : chiffres clés du dataset et des modèles</td></tr>
+    <tr><td>🔮 Sentiment Analyzer</td><td>On tape un avis en anglais, on choisit un modèle, il prédit le sentiment</td></tr>
+    <tr><td>🔍 NLP Explorer</td><td>On voit les tokens, lemmes, POS et entités d'un texte</td></tr>
+    <tr><td>🏆 Model Performance</td><td>Comparaison des 4 modèles, graphiques et matrices</td></tr>
+    <tr><td>🗂️ Dataset Explorer</td><td>Filtrer les 7 000 avis et télécharger l'Excel</td></tr>
+  </table>
+  <img class="fig" src="{{img:reports/screenshots/app_2_sentiment_analyzer.png}}">
+  <div class="caption">La page Sentiment Analyzer.</div>
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--app)">Application</span>
+  <h3>Le code de la page Sentiment Analyzer</h3>
+  {{code:app_analyzer}}
+</section>
+
+<section class="page">
+  <span class="tag" style="background:var(--app)">Application</span>
+  <div class="two">
+    <div><img class="fig" src="{{img:reports/screenshots/app_1_dashboard.png}}"><div class="caption">Dashboard</div></div>
+    <div><img class="fig" src="{{img:reports/screenshots/app_3_nlp_explorer.png}}"><div class="caption">NLP Explorer</div></div>
+    <div><img class="fig" src="{{img:reports/screenshots/app_4_model_performance.png}}"><div class="caption">Model Performance</div></div>
+    <div><img class="fig" src="{{img:reports/screenshots/app_5_dataset_explorer.png}}"><div class="caption">Dataset Explorer</div></div>
+  </div>
+  <div class="box retenir"><b class="t">Une application honnête</b>
+  Si les modèles ou le fichier Excel n'existent pas encore, l'application le dit clairement au lieu d'afficher de faux résultats.</div>
+</section>
+
+<!-- ============ TESTS ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">Tests</span>
+  <h2>Les tests automatiques</h2>
+  <p class="lead">Les tests (avec <b>pytest</b>) vérifient tout seuls que les règles importantes sont respectées.
+  Si quelqu'un modifie le code et casse une règle, un test échoue.</p>
+  <table>
+    <tr><th>Fichier</th><th>Ce qu'il garantit</th></tr>
+    <tr><td><code>test_data_loader.py</code></td><td>bonnes colonnes, tirage reproductible, tailles 5 000 / 2 000, train et test séparés</td></tr>
+    <tr><td><code>test_preprocessing.py</code></td><td>nettoyage des <code>&lt;br /&gt;</code>, négations gardées partout, même prétraitement à l'entraînement et à la prédiction</td></tr>
+    <tr><td><code>test_models.py</code></td><td>vocabulaire construit à partir des textes d'entraînement, métriques justes, modèles rechargeables</td></tr>
+  </table>
+  <div class="box attention"><b class="t">À savoir honnêtement</b>
+  Le test « vocabulaire appris sur le train » vérifie qu'un mot absent du train n'est pas dans le vocabulaire,
+  mais ce mot n'est passé nulle part : il réussirait même en cas de fuite. La vraie garantie, c'est le code de
+  <code>train_model</code> (fit sur le train, transform sur le test). C'est une piste d'amélioration des tests.</div>
+  {{code:test_leak}}
+  {{code:test_negations}}
+</section>
+
+<!-- ============ RÉSULTATS ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">Bilan</span>
+  <h2>Résultats et interprétation</h2>
+  <div class="kpi">
+    <div><b style="color:var(--b)">83,4 %</b><span>accuracy du meilleur modèle</span></div>
+    <div><b style="color:var(--a)">0,825</b><span>F1 (texte original)</span></div>
+    <div><b style="color:var(--d)">1,7 pt</b><span>d'écart de F1 entre le 1er et le 4e</span></div>
+    <div><b style="color:var(--e)">p = 0,61</b><span>McNemar : écart non significatif</span></div>
+  </div>
+  <h3>Pourquoi le texte original fait le mieux</h3>
+  <p>Il garde toute l'information : « worst » et « bad » restent deux mots différents, alors que la lemmatisation
+  les fusionne. Avec 5 000 avis et les paires de mots, le modèle voit déjà assez d'exemples des formes courantes.
+  Mais l'écart est minuscule : à l'oral, dire que les deux meilleurs sont <b>à égalité statistique</b>, et que le
+  texte original l'emporte surtout parce qu'il est le plus simple.</p>
+  <h3>Pourquoi retirer les stopwords fait moins bien</h3>
+  <p>Même en gardant les négations, on supprime <i>very</i>, <i>too</i>, <i>but</i>, <i>really</i>… Cela casse des paires
+  utiles comme « too long » ou « very good ». Le vocabulaire est presque divisé par deux (65 350 termes).</p>
+  <h3>Où le modèle se trompe</h3>
+  <ul>
+    <li><b>Sarcasme</b> : « Great, two hours of my life I'll never get back ».</li>
+    <li><b>Résumé de l'intrigue</b> : des mots négatifs qui décrivent l'histoire, pas l'avis.</li>
+    <li><b>Comparaisons</b> avec d'autres films, et <b>avis mitigés</b>.</li>
+  </ul>
+  <p>Raison commune : c'est un « sac de mots ». Il compte les mots mais ne comprend ni l'ordre ni le contexte.</p>
+  <div class="box lire"><b class="t">Pistes d'amélioration</b>
+  Régression logistique sur TF-IDF, validation croisée, ou un modèle transformer (comme DistilBERT) qui tient compte du contexte.</div>
+</section>
+
+<!-- ============ LEXIQUE ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">Lexique</span>
+  <h2>Les mots à connaître</h2>
+  <table>
+    <tr><th style="width:24%">Mot</th><th>Définition simple</th><th style="width:32%">Analogie</th></tr>
+    <tr><td><b>NLP</b></td><td>Traitement automatique du langage : faire comprendre du texte à un programme.</td><td>apprendre à lire à une machine</td></tr>
+    <tr><td><b>Token</b></td><td>Un morceau de texte : mot, ponctuation, <code>n't</code>.</td><td>les pièces de Lego d'une phrase</td></tr>
+    <tr><td><b>Lemme</b></td><td>La forme du dictionnaire (<code>was</code> → <code>be</code>).</td><td>le nom de famille du mot</td></tr>
+    <tr><td><b>Stem</b></td><td>La racine obtenue en coupant la fin (<code>movies</code> → <code>movi</code>).</td><td>un coup de ciseaux</td></tr>
+    <tr><td><b>POS</b></td><td>La catégorie grammaticale (NOUN, VERB, ADJ…).</td><td>le rôle de chaque acteur</td></tr>
+    <tr><td><b>Stopword</b></td><td>Mot très fréquent et peu informatif (the, a, is).</td><td>les « euh » d'une conversation</td></tr>
+    <tr><td><b>Entité nommée</b></td><td>Nom propre classé par type (PERSON, ORG, DATE).</td><td>surligner au fluo</td></tr>
+    <tr><td><b>CountVectorizer</b></td><td>Transforme un avis en compteurs : combien de fois chaque mot.</td><td>une feuille de pointage</td></tr>
+    <tr><td><b>N-gram</b></td><td>Suite de n mots. (1,2) = mots seuls + paires.</td><td>lire les mots deux par deux</td></tr>
+    <tr><td><b>Naive Bayes</b></td><td>Calcule la probabilité de chaque classe à partir des mots, supposés indépendants.</td><td>un détective qui additionne des indices</td></tr>
+    <tr><td><b>Accuracy</b></td><td>Part de prédictions justes.</td><td>la note sur 20</td></tr>
+    <tr><td><b>Précision</b></td><td>Parmi les « positif » annoncés, part de vrais positifs.</td><td>l'alarme sonne : vrai feu ?</td></tr>
+    <tr><td><b>Rappel</b></td><td>Parmi les vrais positifs, part retrouvée.</td><td>combien de feux détectés ?</td></tr>
+    <tr><td><b>F1</b></td><td>Moyenne harmonique précision / rappel.</td><td>une note unique équilibrée</td></tr>
+    <tr><td><b>Matrice de confusion</b></td><td>Tableau vrai label / label prédit.</td><td>qui a été pris pour qui</td></tr>
+    <tr><td><b>McNemar</b></td><td>Test qui compare deux modèles sur les mêmes avis.</td><td>pile ou face : 50 contre 44</td></tr>
+    <tr><td><b>Fuite de données</b></td><td>Une info du test utilisée pendant l'apprentissage.</td><td>voir le sujet avant l'examen</td></tr>
+    <tr><td><b>Graine (seed)</b></td><td>Nombre qui fige le hasard pour obtenir le même tirage.</td><td>battre les cartes toujours pareil</td></tr>
+  </table>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">Oral</span>
+  <h2>Les questions probables du professeur</h2>
+  <div class="q"><b>1. Pourquoi ajuster le CountVectorizer seulement sur le train ?</b><br>Sinon le vocabulaire du test servirait à l'apprentissage : c'est une fuite de données. Le test passe seulement par <code>transform()</code>.</div>
+  <div class="q"><b>2. Pourquoi une graine 42 ?</b><br>Pour que le tirage des 7 000 avis soit identique à chaque exécution : les résultats sont reproductibles.</div>
+  <div class="q"><b>3. Quelle différence entre lemme et stem ?</b><br>Le lemme est un vrai mot du dictionnaire et tient compte de la grammaire (<code>saw</code> → <code>see</code>). Le stem est une coupe mécanique (<code>movies</code> → <code>movi</code>).</div>
+  <div class="q"><b>4. Pourquoi <code>ngram_range=(1,2)</code> ?</b><br>Pour capter des expressions comme « not good » ou « no plot », qu'un mot seul ne capte pas.</div>
+  <div class="q"><b>5. Quel est le meilleur modèle ?</b><br>Le texte original (F1 0,8252), mais à égalité statistique avec les lemmes spaCy (McNemar, p = 0,606).</div>
+  <div class="q"><b>6. Que veut dire une précision de 0,8685 ?</b><br>Quand le modèle annonce POSITIVE, il a raison dans 86,85 % des cas.</div>
+  <div class="q"><b>7. Pourquoi garder les négations alors que ce sont des stopwords ?</b><br>« not good » deviendrait « good » : le sens serait inversé.</div>
+  <div class="q"><b>8. Pourquoi <code>n't</code> devient <code>not</code> ?</b><br>Le CountVectorizer ignore les morceaux de moins de 2 lettres : <code>n't</code> disparaîtrait.</div>
+  <div class="q"><b>9. Pourquoi le modèle se trompe-t-il ?</b><br>C'est un sac de mots : il ne comprend ni le sarcasme, ni les comparaisons, ni à quoi se rapporte un mot.</div>
+  <div class="q"><b>10. Pourquoi spaCy plutôt que NLTK ?</b><br>spaCy utilise la syntaxe, donne plus d'informations (entités, deux niveaux de POS) et traite vite 7 000 avis avec <code>nlp.pipe</code>. NLTK reste utile pour le stemming.</div>
+  <div class="q"><b>11. Pourquoi ne pas supprimer les doublons ?</b><br>Ils viennent du dataset officiel et pèsent environ 0,25 % du test : effet négligeable.</div>
+  <div class="q"><b>12. Comment améliorer le projet ?</b><br>TF-IDF + régression logistique, validation croisée, ou un modèle transformer qui comprend le contexte.</div>
+</section>
+
+<!-- ============ LANCER ============ -->
+<section class="page">
+  <span class="tag" style="background:var(--ink)">Pratique</span>
+  <h2>Lancer le projet</h2>
+  <h3>1. Installer</h3>
+  <div class="tree">python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt</div>
+  <h3>2. Tout exécuter d'un coup (dataset, notebooks, tests)</h3>
+  <div class="tree">.\run_project.ps1</div>
+  <h3>3. Lancer l'application</h3>
+  <div class="tree">python -m streamlit run app/streamlit_app.py
+<span class="m"># puis ouvrir http://localhost:8501</span></div>
+  <h3>4. Lancer les tests</h3>
+  <div class="tree">python -m pytest tests -v</div>
+  <div class="box attention"><b class="t">Windows 11 : Smart App Control</b>
+  Il peut bloquer certains fichiers (« Une stratégie de contrôle d'application a bloqué ce fichier »),
+  y compris le <code>python.exe</code> du <code>.venv</code>. Solution : lancer le Python de base en lui indiquant les
+  bibliothèques du projet :
+  <div class="tree" style="margin-top:8px">$env:PYTHONPATH = ".venv\Lib\site-packages"
+&amp; "C:\Users\...\uv\python\cpython-3.12-windows-x86_64-none\python.exe" -m streamlit run app\streamlit_app.py</div></div>
+  <div class="box retenir"><b class="t">Le projet en une phrase, pour l'oral</b>
+  « On a analysé 7 000 avis IMDb avec spaCy et NLTK, rangé les résultats dans Excel, puis comparé 4 modèles
+  Naive Bayes : le texte brut atteint 83 % d'accuracy, à égalité statistique avec la lemmatisation, et le tout
+  est présenté dans une application Streamlit. »</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Thème de l'application Streamlit
+[theme]
+base = "dark"
+primaryColor = "#4C8DF6"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#1A1F2B"
+textColor = "#E6E9EF"
+font = "sans serif"
+
+[server]
+headless = true

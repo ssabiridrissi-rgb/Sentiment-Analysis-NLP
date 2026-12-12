@@ -1,0 +1,15 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Dataset brut (84 Mo compressé, ~500 Mo extrait) : à retélécharger, voir README
+data/raw/
+
+# Modèles entraînés (recréés par le notebook 05)
+models/**/*.joblib
+
+# Sauvegardes intermédiaires du notebook 04
+data/interim/*.pkl

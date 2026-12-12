@@ -8,8 +8,8 @@ __pycache__/
 # Dataset brut (84 Mo compressé, ~500 Mo extrait) : à retélécharger, voir README
 data/raw/
 
-# Modèles entraînés (recréés par le notebook 05)
-models/**/*.joblib
+# Les modèles entraînés (models/*/model.joblib, ~20 Mo) SONT versionnés :
+# l'application déployée en ligne en a besoin pour prédire.
 
 # Sauvegardes intermédiaires du notebook 04
 data/interim/*.pkl

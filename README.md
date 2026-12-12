@@ -13,9 +13,28 @@
 
 *Un programme lit des avis de films et dit tout seul s'ils sont **positifs** ou **négatifs**.*
 
-📘 **[Guide complet du projet (PDF)](docs/Guide_Projet_Sentiment_NLP.pdf)** : chaque étape expliquée simplement, avec des captures du code commenté.
+📘 **[Guide complet du projet (PDF, 39 pages)](docs/Guide_Projet_Sentiment_NLP.pdf)** : chaque étape expliquée simplement, avec des captures du code commenté.
+
+<br>
+
+<img src="docs/images/app/live_analyzer.png" width="90%" alt="Sentiment Analyzer : l'avis est classé NEGATIVE à 99,9 %">
+
+<sub><i>L'application en action : un avis négatif est reconnu avec une probabilité de 99,9 %.</i></sub>
 
 </div>
+
+---
+
+## ✨ En bref
+
+<table>
+<tr>
+<td align="center" width="25%"><h3>7 000</h3>avis IMDb analysés<br><sub>5 000 train · 2 000 test</sub></td>
+<td align="center" width="25%"><h3>2</h3>bibliothèques NLP comparées<br><sub>spaCy · NLTK</sub></td>
+<td align="center" width="25%"><h3>4</h3>modèles Naive Bayes<br><sub>4 prétraitements</sub></td>
+<td align="center" width="25%"><h3>83,4 %</h3>d'accuracy<br><sub>meilleur modèle, sur le test</sub></td>
+</tr>
+</table>
 
 ---
 
@@ -28,10 +47,11 @@
 5. [Les 4 expériences de classification](#-5-les-4-expériences-de-classification)
 6. [Résultats](#-6-résultats)
 7. [L'application Streamlit](#-7-lapplication-streamlit)
-8. [Architecture du code](#-8-architecture-du-code)
-9. [Installation et exécution](#-9-installation-et-exécution)
-10. [Choix techniques et pièges évités](#-10-choix-techniques-et-pièges-évités)
-11. [Limites et pistes d'amélioration](#-11-limites-et-pistes-damélioration)
+8. [Le guide PDF et le code commenté](#-8-le-guide-pdf-et-le-code-commenté)
+9. [Architecture du code](#-9-architecture-du-code)
+10. [Installation et exécution](#-10-installation-et-exécution)
+11. [Choix techniques et pièges évités](#-11-choix-techniques-et-pièges-évités)
+12. [Limites et pistes d'amélioration](#-12-limites-et-pistes-damélioration)
 
 ---
 
@@ -220,35 +240,71 @@ Détails : [reports/final_report.md](reports/final_report.md).
 
 ## 🖥️ 7. L'application Streamlit
 
+Une application web en 5 pages, qui utilise les vrais modèles entraînés (aucun résultat inventé).
+
 | Page | Rôle |
 |---|---|
-| 📊 **Dashboard** | chiffres clés du dataset et des modèles |
-| 🔮 **Sentiment Analyzer** | on tape un avis, on choisit un modèle, il prédit le sentiment |
-| 🔍 **NLP Explorer** | tokens, lemmes, POS et entités d'un texte |
-| 🏆 **Model Performance** | comparaison des 4 modèles |
+| 📊 **Dashboard** | chiffres clés du dataset, répartition des sentiments, statistiques linguistiques |
+| 🔮 **Sentiment Analyzer** | on tape un avis, on choisit un des 4 modèles, il prédit le sentiment avec ses probabilités |
+| 🔍 **NLP Explorer** | tokens, POS, lemmes, stems, stopwords, entités et arbre displaCy d'un texte |
+| 🏆 **Model Performance** | comparaison des 4 modèles, métriques et matrices de confusion |
 | 🗂️ **Dataset Explorer** | filtres sur les 7 000 avis + téléchargement de l'Excel |
 
-<p align="center">
-  <img src="reports/screenshots/app_2_sentiment_analyzer.png" width="85%" alt="Sentiment Analyzer"><br>
-  <i>La page Sentiment Analyzer</i>
-</p>
-
-<details>
-<summary>📸 Voir les autres pages</summary>
-
-| Dashboard | NLP Explorer |
-|---|---|
-| ![Dashboard](reports/screenshots/app_1_dashboard.png) | ![NLP Explorer](reports/screenshots/app_3_nlp_explorer.png) |
-| **Model Performance** | **Dataset Explorer** |
-| ![Model Performance](reports/screenshots/app_4_model_performance.png) | ![Dataset Explorer](reports/screenshots/app_5_dataset_explorer.png) |
-
-</details>
+<table>
+<tr>
+<td width="50%"><img src="docs/images/app/live_dashboard.png" alt="Dashboard"><p align="center"><b>📊 Dashboard</b></p></td>
+<td width="50%"><img src="docs/images/app/live_analyzer.png" alt="Sentiment Analyzer"><p align="center"><b>🔮 Sentiment Analyzer</b></p></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/app/live_nlp_explorer.png" alt="NLP Explorer"><p align="center"><b>🔍 NLP Explorer</b></p></td>
+<td width="50%"><img src="docs/images/app/live_performance.png" alt="Model Performance"><p align="center"><b>🏆 Model Performance</b></p></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/images/app/live_dataset.png" alt="Dataset Explorer"><p align="center"><b>🗂️ Dataset Explorer</b></p></td>
+</tr>
+</table>
 
 Si les modèles ou le fichier Excel n'existent pas encore, l'application l'indique clairement au lieu d'afficher de faux résultats.
 
 ---
 
-## 🏗️ 8. Architecture du code
+## 📘 8. Le guide PDF et le code commenté
+
+Le dossier [docs/](docs/) contient un **guide de 39 pages** qui explique tout le projet à un débutant : la problématique, chaque partie avec des **captures du vrai code commenté**, les résultats, un lexique avec analogies et les questions probables d'un oral.
+
+<table>
+<tr>
+<td width="25%"><img src="docs/images/guide/cover.png" alt="Couverture du guide"></td>
+<td width="25%"><img src="docs/images/guide/problematique.png" alt="La problématique"></td>
+<td width="25%"><img src="docs/images/guide/spacy.png" alt="Partie spaCy"></td>
+<td width="25%"><img src="docs/images/guide/bilan.png" alt="Bilan des résultats"></td>
+</tr>
+<tr>
+<td align="center"><sub>Couverture</sub></td>
+<td align="center"><sub>La problématique</sub></td>
+<td align="center"><sub>Partie B : spaCy</sub></td>
+<td align="center"><sub>Bilan</sub></td>
+</tr>
+</table>
+
+Tout le code (`src/`, `app/`, `tests/` et les cellules des notebooks) est **commenté en français, pas à pas** : chaque fichier a un en-tête qui dit à quelle partie du TP il sert, chaque fonction explique ce qu'elle reçoit, ce qu'elle renvoie et **pourquoi** elle fait les choses ainsi.
+
+<details open>
+<summary>🧑‍💻 Aperçu du code commenté</summary>
+
+| Lire les avis (Partie A) | Garder les négations (Partie B) |
+|---|---|
+| ![load_reviews](docs/images/code/load_reviews.png) | ![remove_stopwords](docs/images/code/remove_stopwords.png) |
+| **Stemming NLTK (Partie C)** | **Mesurer la qualité (Partie E)** |
+| ![get_stems](docs/images/code/get_stems.png) | ![evaluate](docs/images/code/evaluate.png) |
+
+</details>
+
+Pour régénérer le guide après une modification du code : `python scripts/build_guide.py` (captures et PDF sont recréés automatiquement).
+
+---
+
+## 🏗️ 9. Architecture du code
 
 ```mermaid
 flowchart TB
@@ -301,7 +357,7 @@ Tout le code de `src/`, `app/`, `tests/` et des notebooks est **commenté en fra
 
 ---
 
-## ⚙️ 9. Installation et exécution
+## ⚙️ 10. Installation et exécution
 
 ```powershell
 # 1. Environnement et bibliothèques (installe aussi le modèle spaCy en_core_web_sm)
@@ -336,7 +392,7 @@ $env:PYTHONPATH = ".venv\Lib\site-packages"
 
 ---
 
-## 🛡️ 10. Choix techniques et pièges évités
+## 🛡️ 11. Choix techniques et pièges évités
 
 | Choix | Pourquoi |
 |---|---|
@@ -352,7 +408,7 @@ $env:PYTHONPATH = ".venv\Lib\site-packages"
 
 ---
 
-## 🔭 11. Limites et pistes d'amélioration
+## 🔭 12. Limites et pistes d'amélioration
 
 - **Sac de mots** : le modèle ne comprend ni l'ordre des mots, ni le sarcasme, ni le contexte.
 - **Probabilités extrêmes** : Naive Bayes est souvent trop sûr de lui (0 ou 1). Lire ses probabilités comme un score.
